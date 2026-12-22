@@ -1,0 +1,7 @@
+.env
+data/usage.json
+data/history.json
+data/keywords.json
+data/keywords.md
+node_modules/
+*.log

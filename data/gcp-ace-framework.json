@@ -1,0 +1,298 @@
+{
+  "examName": "Google Cloud Certified Associate Cloud Engineer (ACE)",
+  "examGuideUrl": "https://cloud.google.com/learn/certification/cloud-engineer",
+  "approximatePassingPercent": 70,
+  "notes": "Google Cloud uses scaled scoring (pass/fail) rather than a fixed published percentage; ~70% is a practical study benchmark.",
+  "sections": [
+    {
+      "id": "section-1",
+      "name": "Section 1: Setting up a cloud solution environment",
+      "weight": "~20-23%",
+      "keywords": [
+        "project", "folder", "organization", "hierarchy", "resource hierarchy",
+        "organization policy", "org policy", "constraint", "cloud identity",
+        "workspace", "group", "billing", "budget", "alert", "export",
+        "api", "enable", "quota", "asset inventory", "gemini cloud assist",
+        "workforce identity", "standalone organization"
+      ],
+      "objectives": [
+        "1.1 Setting up cloud projects and accounts: creating a resource hierarchy (org -> folder -> project), applying organization policies, granting IAM roles within a project, managing users and groups in Cloud Identity, enabling APIs, provisioning observability, assessing quotas and requesting increases, verifying regional/zonal product availability, using Cloud Asset Inventory and Gemini Cloud Assist, configuring Workforce Identity Federation.",
+        "1.2 Managing billing configuration: creating billing accounts, linking projects to billing accounts, establishing billing budgets and alerts, setting up billing exports to BigQuery or Cloud Storage."
+      ]
+    },
+    {
+      "id": "section-2",
+      "name": "Section 2: Planning and implementing a cloud solution",
+      "weight": "~30%",
+      "keywords": [
+        "iaas", "paas", "saas", "serverless", "compute", "compute engine", "vm",
+        "gke", "kubernetes", "cloud run", "cloud run functions", "cloud functions",
+        "app engine", "storage", "cloud storage", "bucket", "storage class",
+        "database", "cloud sql", "spanner", "firestore", "bigtable", "bigquery",
+        "alloydb", "memorystore", "vpc", "subnet", "cidr", "rfc 1918", "firewall",
+        "ngfw", "load balancer", "load balancing", "nat", "vpn", "interconnect",
+        "peering", "shared vpc", "dns", "terraform", "iac", "helm", "pub/sub",
+        "pubsub", "eventarc", "artifact registry", "container"
+      ],
+      "objectives": [
+        "2.1 Planning and implementing compute resources: choosing between Compute Engine (IaaS), GKE, Cloud Run, Cloud Run functions (PaaS/serverless), and App Engine; sizing machine types, spot/preemptible VMs, persistent disks, startup scripts, and service models (IaaS vs PaaS vs SaaS).",
+        "2.2 Planning and implementing data storage options: selecting Cloud Storage classes (Standard, Nearline, Coldline, Archive), Cloud SQL, AlloyDB, Spanner, Firestore, Bigtable, or BigQuery; loading data, lifecycle policies, and multi-region redundancy.",
+        "2.3 Planning and implementing networking resources: custom VPCs, subnets, RFC 1918 IP ranges, firewall rules and Cloud NGFW, routes, Cloud NAT, Cloud Load Balancing (Application/Proxy/Network), VPC Network Peering, Shared VPC, Cloud VPN, Cloud Interconnect, and Cloud DNS.",
+        "2.4 Planning and implementing infrastructure & containerized workloads: Artifact Registry, Terraform/Helm Infrastructure as Code, Cloud Run and GKE deployments, and Pub/Sub or Eventarc event-driven patterns."
+      ]
+    },
+    {
+      "id": "section-3",
+      "name": "Section 3: Ensuring successful operation of a cloud solution",
+      "weight": "~27-30%",
+      "keywords": [
+        "operation", "manage", "snapshot", "image", "resize", "disk", "mig",
+        "managed instance group", "autoscale", "autoscaling", "node pool", "pod",
+        "kubectl", "revision", "traffic splitting", "lifecycle", "backup",
+        "restore", "gcloud storage", "gsutil", "logging", "monitoring",
+        "observability", "uptime check", "dashboard", "alert policy",
+        "log-based metric", "log sink", "ssh", "os login", "serial", "cli",
+        "gcloud", "deploy", "troubleshoot"
+      ],
+      "objectives": [
+        "3.1 Managing Compute Engine resources: start/stop/resize instances, snapshots and custom images, live persistent disk resizing, managed instance groups (MIGs), instance templates, and autoscaling.",
+        "3.2 Managing GKE & serverless resources: node pools, pods, services, kubectl commands, configuring GKE access to Artifact Registry, Cloud Run revisions, and traffic splitting.",
+        "3.3 Managing storage and database solutions: gcloud storage commands (cp, buckets create, lifecycle), object versioning/retention, IAM vs ACLs, database backups, restores, read replicas, and BigQuery queries/cost controls.",
+        "3.4 Managing networking resources: troubleshooting firewalls, VPC Flow Logs, Cloud DNS records, and load balancer backends/health checks.",
+        "3.5 Monitoring and logging: Google Cloud Observability (Cloud Logging, Cloud Monitoring), log-based metrics, log sinks/exports, uptime checks, dashboards, alerting policies, and viewing pod/VM logs."
+      ]
+    },
+    {
+      "id": "section-4",
+      "name": "Section 4: Configuring access and security",
+      "weight": "~20%",
+      "keywords": [
+        "iam", "role", "primitive", "basic", "predefined", "custom role",
+        "least privilege", "service account", "impersonation", "key",
+        "policy binding", "conditional", "iam conditions", "audit log",
+        "kms", "cmek", "csek", "encryption", "secret manager", "secret",
+        "security command center", "scc", "security", "access", "os login",
+        "workload identity", "workforce identity", "deny policy"
+      ],
+      "objectives": [
+        "4.1 Managing Identity and Access Management (IAM): basic vs predefined vs custom roles, least privilege, granting/removing bindings via gcloud, IAM Conditions, deny policies, policy inheritance across org/folder/project/resource.",
+        "4.2 Managing service accounts: dedicated service accounts per workload, service account impersonation, avoiding static JSON keys, Workload Identity Federation for GKE/external workloads, and OS Login.",
+        "4.3 Managing security services & governance: Cloud Audit Logs (Admin Activity, Data Access, System Event, Policy Denied), Cloud KMS (CMEK/CSEK, key rotation), Secret Manager (versioned secrets), Organization Policy constraints, and Security Command Center."
+      ]
+    }
+  ],
+  "quickTopics": [
+    { "label": "IaaS, PaaS & Compute Choices", "section": "section-2" },
+    { "label": "IAM & Least Privilege", "section": "section-4" },
+    { "label": "Service Accounts & OS Login", "section": "section-4" },
+    { "label": "VPC, Subnets & Firewalls", "section": "section-2" },
+    { "label": "Compute Engine & MIGs", "section": "section-3" },
+    { "label": "GKE & Artifact Registry", "section": "section-3" },
+    { "label": "Cloud Run & Cloud Run functions", "section": "section-2" },
+    { "label": "Cloud Storage & gcloud storage", "section": "section-3" },
+    { "label": "Databases (SQL, Spanner, Firestore, Bigtable)", "section": "section-2" },
+    { "label": "BigQuery & Data Analytics", "section": "section-2" },
+    { "label": "Billing, Budgets & Resource Hierarchy", "section": "section-1" },
+    { "label": "Logging, Monitoring & Observability", "section": "section-3" },
+    { "label": "Cloud Load Balancing & DNS", "section": "section-2" },
+    { "label": "Cloud KMS & Secret Manager", "section": "section-4" },
+    { "label": "Terraform & IaC on GCP", "section": "section-2" },
+    { "label": "Full ACE Mixed Mock Exam", "section": "all" }
+  ],
+  "officialDocs": [
+    {
+      "title": "Associate Cloud Engineer Certification Guide",
+      "url": "https://cloud.google.com/learn/certification/cloud-engineer",
+      "tags": ["ace", "exam", "syllabus", "mock", "mixed", "full", "overview", "iaas", "paas"]
+    },
+    {
+      "title": "IAM Overview",
+      "url": "https://cloud.google.com/iam/docs/overview",
+      "tags": ["iam", "role", "primitive", "basic", "predefined", "custom", "least privilege", "policy", "binding", "access", "security", "service account", "impersonation", "conditions", "deny", "audit"]
+    },
+    {
+      "title": "Compute Engine Overview",
+      "url": "https://cloud.google.com/compute/docs/overview",
+      "tags": ["iaas", "compute", "compute engine", "vm", "instance", "mig", "managed instance group", "autoscaling", "snapshot", "image", "persistent disk", "spot", "preemptible", "startup script", "resize", "os login", "ssh"]
+    },
+    {
+      "title": "Google Kubernetes Engine (GKE) Overview",
+      "url": "https://cloud.google.com/kubernetes-engine/docs/overview",
+      "tags": ["gke", "kubernetes", "container", "cluster", "node pool", "pod", "kubectl", "autopilot", "standard", "paas", "workload identity", "helm"]
+    },
+    {
+      "title": "Cloud Run Documentation",
+      "url": "https://cloud.google.com/run/docs",
+      "tags": ["paas", "saas", "serverless", "cloud run", "cloud run functions", "cloud functions", "functions", "container", "revision", "traffic splitting", "event-driven", "eventarc", "iaas"]
+    },
+    {
+      "title": "Cloud Storage Overview",
+      "url": "https://cloud.google.com/storage/docs/overview",
+      "tags": ["storage", "cloud storage", "bucket", "object", "lifecycle", "standard", "nearline", "coldline", "archive", "gcloud storage", "gsutil", "retention", "versioning", "uniform"]
+    },
+    {
+      "title": "VPC Overview",
+      "url": "https://cloud.google.com/vpc/docs/overview",
+      "tags": ["vpc", "network", "networking", "subnet", "cidr", "rfc 1918", "firewall", "ngfw", "route", "peering", "shared vpc", "nat", "vpn", "interconnect", "ip"]
+    },
+    {
+      "title": "Cloud Load Balancing Documentation",
+      "url": "https://cloud.google.com/load-balancing/docs",
+      "tags": ["load balancing", "load balancer", "http", "https", "tcp", "udp", "ssl", "proxy", "health check", "backend", "networking", "network", "global", "regional", "internal", "external"]
+    },
+    {
+      "title": "Cloud DNS Documentation",
+      "url": "https://cloud.google.com/dns/docs",
+      "tags": ["dns", "cloud dns", "zone", "record", "peering", "forwarding", "private zone", "networking"]
+    },
+    {
+      "title": "Cloud SQL Overview",
+      "url": "https://cloud.google.com/sql/docs/mysql/introduction",
+      "tags": ["cloud sql", "sql", "database", "mysql", "postgresql", "relational", "rdbms", "backup", "replica", "ha", "high availability", "paas"]
+    },
+    {
+      "title": "Cloud Spanner Overview",
+      "url": "https://cloud.google.com/spanner/docs/overview",
+      "tags": ["spanner", "database", "relational", "global", "horizontal", "acid", "sql", "multi-region", "paas"]
+    },
+    {
+      "title": "Firestore Overview",
+      "url": "https://cloud.google.com/firestore/docs/overview",
+      "tags": ["firestore", "nosql", "document", "database", "serverless", "mobile", "web", "paas"]
+    },
+    {
+      "title": "Bigtable Overview",
+      "url": "https://cloud.google.com/bigtable/docs/overview",
+      "tags": ["bigtable", "nosql", "wide-column", "low latency", "time series", "iot", "petabyte", "database", "analytics"]
+    },
+    {
+      "title": "AlloyDB Overview",
+      "url": "https://cloud.google.com/alloydb/docs/overview",
+      "tags": ["alloydb", "postgresql", "database", "relational", "sql", "htap"]
+    },
+    {
+      "title": "Introduction to BigQuery",
+      "url": "https://cloud.google.com/bigquery/docs/introduction",
+      "tags": ["bigquery", "data warehouse", "analytics", "sql", "serverless", "dataset", "table", "partition", "billing export", "paas", "saas"]
+    },
+    {
+      "title": "Cloud Billing Budgets and Alerts",
+      "url": "https://cloud.google.com/billing/docs/how-to/budgets",
+      "tags": ["billing", "budget", "alert", "cost", "threshold", "account", "export", "finance", "spend", "project"]
+    },
+    {
+      "title": "Organization Policy Overview",
+      "url": "https://cloud.google.com/resource-manager/docs/organization-policy",
+      "tags": ["organization", "organization policy", "org policy", "constraint", "folder", "project", "hierarchy", "resource hierarchy", "governance", "resource manager"]
+    },
+    {
+      "title": "Cloud Identity Documentation",
+      "url": "https://cloud.google.com/identity/docs",
+      "tags": ["cloud identity", "identity", "user", "group", "workspace", "directory", "sso", "workforce", "federation", "gcads"]
+    },
+    {
+      "title": "Cloud Asset Inventory Overview",
+      "url": "https://cloud.google.com/asset-inventory/docs/overview",
+      "tags": ["asset", "asset inventory", "inventory", "metadata", "history", "search", "governance", "hierarchy"]
+    },
+    {
+      "title": "Artifact Registry Documentation",
+      "url": "https://cloud.google.com/artifact-registry/docs",
+      "tags": ["artifact", "artifact registry", "container", "docker", "image", "package", "gke", "repository", "build"]
+    },
+    {
+      "title": "Pub/Sub Documentation",
+      "url": "https://cloud.google.com/pubsub/docs",
+      "tags": ["pub/sub", "pubsub", "messaging", "topic", "subscription", "event", "event-driven", "queue", "async", "serverless"]
+    },
+    {
+      "title": "Cloud Logging Documentation",
+      "url": "https://cloud.google.com/logging/docs",
+      "tags": ["logging", "cloud logging", "log", "sink", "audit", "observability", "metric", "log-based metric", "filter", "troubleshoot"]
+    },
+    {
+      "title": "Cloud Monitoring Documentation",
+      "url": "https://cloud.google.com/monitoring/docs",
+      "tags": ["monitoring", "cloud monitoring", "metric", "dashboard", "alert", "uptime", "observability", "ops agent", "slo"]
+    },
+    {
+      "title": "Secret Manager Overview",
+      "url": "https://cloud.google.com/secret-manager/docs/overview",
+      "tags": ["secret", "secret manager", "password", "api key", "credential", "certificate", "version", "security"]
+    },
+    {
+      "title": "Cloud KMS Overview",
+      "url": "https://cloud.google.com/kms/docs/key-management-service",
+      "tags": ["kms", "cloud kms", "encryption", "key", "cmek", "csek", "rotation", "hsm", "security", "crypto"]
+    },
+    {
+      "title": "Terraform on Google Cloud",
+      "url": "https://cloud.google.com/docs/terraform",
+      "tags": ["terraform", "iac", "infrastructure as code", "hcl", "module", "state", "provisioning", "automation"]
+    }
+  ],
+  "sampleQuestions": [
+    {
+      "style": "Scenario + Least Privilege + Identity Management (OS Login / IAM)",
+      "question": "Every employee of your company has a Google Workspace account. Your operations team needs to manage a large number of Compute Engine instances, and each member needs administrative SSH access. Your security team wants efficient credential lifecycle management and full auditability of who accessed each instance. What should you do?",
+      "options": [
+        "Generate a shared SSH key pair, give the private key to each team member, and place the public key in project metadata.",
+        "Have each team member generate an SSH key pair and push public keys to every VM using a startup script.",
+        "Have each team member add their public SSH key to their Google account, enable OS Login, and grant roles/compute.osAdminLogin to the operations Google Group.",
+        "Grant roles/editor to each member individually so they can connect using the Google Cloud console."
+      ],
+      "correctIndex": 2,
+      "hint": "Think about the managed Compute Engine feature that binds Linux logins and SSH keys directly to Google identities and Cloud Audit Logs.",
+      "explanation": "OS Login binds SSH access to Google Workspace/Cloud Identity accounts and records identity-level audit logs. Granting roles/compute.osAdminLogin to a Google Group follows least privilege and simplifies onboarding/offboarding."
+    },
+    {
+      "style": "Exact Networking / RFC 1918 Knowledge",
+      "question": "You need to create a custom-mode VPC with a single subnet whose IPv4 address range is as large as possible within private RFC 1918 space. Which CIDR block should you choose?",
+      "options": [
+        "0.0.0.0/0",
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16"
+      ],
+      "correctIndex": 1,
+      "hint": "Compare the host counts of the three RFC 1918 private blocks; exclude any range that represents the entire public internet.",
+      "explanation": "10.0.0.0/8 is the largest RFC 1918 private IPv4 block (~16.7M addresses). 172.16.0.0/12 has ~1M, 192.168.0.0/16 has 65,536, and 0.0.0.0/0 covers all IPv4 addresses (not private)."
+    },
+    {
+      "style": "Day-2 Operations & gcloud CLI Syntax",
+      "question": "A critical Compute Engine VM running a database on a 500 GB pd-standard persistent disk needs higher IOPS without recreating the instance or detaching the disk. What should you do?",
+      "options": [
+        "Use `gcloud compute disks resize` to increase the size of the persistent disk while keeping it attached, then expand the filesystem if needed.",
+        "Create a snapshot, delete the VM, and restore the data onto a Local SSD.",
+        "Switch the disk type live in the Cloud console from pd-standard to pd-extreme without downtime.",
+        "Enable autoscaling on the standalone VM's boot disk."
+      ],
+      "correctIndex": 0,
+      "hint": "Persistent Disk IOPS and throughput scale proportionally with provisioned disk capacity, and Google Cloud allows online expansion.",
+      "explanation": "Increasing persistent disk capacity with `gcloud compute disks resize` increases IOPS and throughput dynamically without stopping the VM or recreating it. Local SSDs are ephemeral, and pd-standard cannot be converted live in-place."
+    },
+    {
+      "style": "Service Model Selection (IaaS vs PaaS vs Serverless)",
+      "question": "Your team builds a stateless HTTP API packaged as a Docker container that receives unpredictable traffic bursts and should scale down to zero instances when idle to minimize cost, with minimal infrastructure management. Which compute option best fits?",
+      "options": [
+        "Compute Engine managed instance group with manual scaling",
+        "GKE Standard cluster with static node pool sizing",
+        "Cloud Run service",
+        "Bare Metal Solution server"
+      ],
+      "correctIndex": 2,
+      "hint": "Look for a fully managed serverless container platform (PaaS/CaaS) that natively scales to zero on HTTP demand.",
+      "explanation": "Cloud Run runs stateless containers serverlessly, automatically scales out on HTTP/event concurrency and down to zero when idle, and removes node/VM management overhead compared to IaaS VMs or GKE Standard."
+    }
+  ],
+  "styleRules": [
+    "Every question must be grounded strictly in official Google Cloud documentation and current product names (e.g., use 'Cloud Run functions' instead of deprecated legacy phrasing when appropriate, prefer 'gcloud storage' alongside awareness of legacy gsutil, use 'Artifact Registry' instead of Container Registry, use 'Google Cloud Observability' / Cloud Logging & Cloud Monitoring).",
+    "Write realistic, practical Associate Cloud Engineer scenarios: Google-recommended practices, principle of least privilege (prefer Google Groups and predefined roles over primitive roles Owner/Editor/Viewer), exact gcloud / kubectl / gcloud storage flags where relevant, cost efficiency, and operational simplicity.",
+    "Include plausible distractors modeled after common exam traps (e.g., assigning roles/editor instead of a granular predefined role, sharing SSH keys instead of OS Login, using static service account keys instead of attached service accounts or Workload Identity, choosing the wrong storage class or database, mixing regional vs zonal commands).",
+    "Every question has exactly 4 distinct options (A, B, C, D) and exactly 1 best answer (correctIndex 0-3). Vary the position of the correct answer evenly across indices 0, 1, 2, 3.",
+    "Keep each hint concise (1-2 sentences) and conceptual — guide the learner's thinking without naming the exact winning option letter or giving away the command verbatim.",
+    "Keep each explanation clear, authoritative, and educational: explain WHY the correct answer is right AND briefly why the other 3 distractors are wrong or suboptimal.",
+    "Include a valid official https://cloud.google.com/... reference URL for every question (prefer URLs from the provided docs context).",
+    "Do not repeat scenarios, exact questions, or duplicate stems."
+  ]
+}

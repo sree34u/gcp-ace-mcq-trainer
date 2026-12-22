@@ -1,0 +1,11 @@
+{
+  "name": "gcp-ace-mcq-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Simple local web app that generates custom GCP Associate Cloud Engineer MCQs using OpenRouter free-tier models grounded in official Google Cloud documentation.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  }
+}
