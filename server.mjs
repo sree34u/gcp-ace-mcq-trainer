@@ -34,6 +34,17 @@ const USAGE_PATH = path.join(__dirname, 'data', 'usage.json');
 const HISTORY_PATH = path.join(__dirname, 'data', 'history.json');
 const KEYWORDS_JSON_PATH = path.join(__dirname, 'data', 'keywords.json');
 const KEYWORDS_MD_PATH = path.join(__dirname, 'data', 'keywords.md');
+const STUDY_STATE_PATH = path.join(__dirname, 'data', 'study-state.json');
+
+const DEFAULT_EXAM_DATE = '2027-01-20';
+const DEFAULT_EXAM_TIME = '23:59';
+const DEFAULT_DAILY_GOAL = 30;
+const SECTION_WEIGHTS = {
+  'section-1': 0.215,
+  'section-2': 0.30,
+  'section-3': 0.285,
+  'section-4': 0.20,
+};
 
 // Strict free-tier guardrails (ON by default)
 const FREE_TIER_ONLY = String(process.env.FREE_TIER_ONLY || 'true').toLowerCase() !== 'false';
@@ -289,20 +300,20 @@ function isAllowedDocUrl(rawUrl) {
 }
 
 const CONCEPT_TAXONOMY = [
-  { key: 'iam', label: 'IAM Roles & Least Privilege', docUrl: 'https://cloud.google.com/iam/docs/overview', terms: ['iam', 'role', 'roles/', 'least privilege', 'primitive', 'predefined', 'custom role', 'policy binding', 'add-iam-policy-binding', 'deny policy', 'iam condition'] },
-  { key: 'service-accounts', label: 'Service Accounts & OS Login', docUrl: 'https://cloud.google.com/iam/docs/overview', terms: ['service account', 'impersonat', 'os login', 'oslogin', 'osadminlogin', 'ssh key', 'workload identity', 'json key'] },
-  { key: 'hierarchy-billing', label: 'Billing, Budgets & Hierarchy', docUrl: 'https://cloud.google.com/billing/docs/how-to/budgets', terms: ['billing', 'budget', 'alert', 'folder', 'organization policy', 'org policy', 'resource hierarchy', 'constraint', 'quota', 'asset inventory', 'cloud identity'] },
-  { key: 'compute', label: 'Compute Engine, MIGs & Disks', docUrl: 'https://cloud.google.com/compute/docs/overview', terms: ['compute engine', 'vm ', 'instance group', 'mig', 'autoscal', 'persistent disk', 'pd-standard', 'pd-ssd', 'snapshot', 'startup script', 'spot vm', 'preemptible', 'machine type', 'disks resize'] },
-  { key: 'gke', label: 'GKE, Kubernetes & kubectl', docUrl: 'https://cloud.google.com/kubernetes-engine/docs/overview', terms: ['gke', 'kubernetes', 'kubectl', 'node pool', 'pod', 'deployment', 'autopilot', 'helm', 'ingress', 'cluster'] },
-  { key: 'serverless', label: 'Cloud Run & Cloud Run functions', docUrl: 'https://cloud.google.com/run/docs', terms: ['cloud run', 'cloud function', 'serverless', 'revision', 'traffic split', 'eventarc', 'scale to zero', 'app engine', 'paas'] },
-  { key: 'storage', label: 'Cloud Storage & gcloud storage', docUrl: 'https://cloud.google.com/storage/docs/overview', terms: ['cloud storage', 'bucket', 'gcloud storage', 'gsutil', 'nearline', 'coldline', 'archive', 'lifecycle', 'object versioning', 'retention', 'uniform bucket'] },
-  { key: 'databases', label: 'Databases (SQL, Spanner, Firestore, Bigtable)', docUrl: 'https://cloud.google.com/sql/docs/mysql/introduction', terms: ['cloud sql', 'spanner', 'firestore', 'bigtable', 'alloydb', 'relational', 'nosql', 'read replica', 'mysql', 'postgresql'] },
-  { key: 'bigquery', label: 'BigQuery & Analytics', docUrl: 'https://cloud.google.com/bigquery/docs/introduction', terms: ['bigquery', 'bq ', 'data warehouse', 'partition', 'dataset', 'clustering', 'analytics'] },
-  { key: 'vpc', label: 'VPC, Subnets, Firewalls & Hybrid', docUrl: 'https://cloud.google.com/vpc/docs/overview', terms: ['vpc', 'subnet', 'cidr', 'rfc 1918', 'firewall', 'ngfw', 'cloud nat', 'peering', 'shared vpc', 'vpn', 'interconnect', 'route'] },
-  { key: 'lb-dns', label: 'Cloud Load Balancing & DNS', docUrl: 'https://cloud.google.com/load-balancing/docs', terms: ['load balanc', 'health check', 'backend service', 'cloud dns', 'forwarding rule', 'private zone', 'ssl certificate'] },
-  { key: 'observability', label: 'Logging, Monitoring & Observability', docUrl: 'https://cloud.google.com/logging/docs', terms: ['cloud logging', 'cloud monitoring', 'log sink', 'log-based metric', 'uptime check', 'ops agent', 'dashboard', 'audit log', 'observability', 'serial port'] },
-  { key: 'security', label: 'Cloud KMS, Secret Manager & SCC', docUrl: 'https://cloud.google.com/kms/docs/key-management-service', terms: ['kms', 'cmek', 'csek', 'encryption', 'secret manager', 'secret', 'security command center', 'rotation', 'hsm'] },
-  { key: 'containers-iac', label: 'Artifact Registry, Pub/Sub & Terraform', docUrl: 'https://cloud.google.com/artifact-registry/docs', terms: ['artifact registry', 'container registry', 'docker', 'pub/sub', 'pubsub', 'terraform', 'hcl', 'infrastructure as code'] },
+  { key: 'iam', sectionId: 'section-4', label: 'IAM Roles & Least Privilege', docUrl: 'https://cloud.google.com/iam/docs/overview', terms: ['iam', 'role', 'roles/', 'least privilege', 'primitive', 'predefined', 'custom role', 'policy binding', 'add-iam-policy-binding', 'deny policy', 'iam condition'] },
+  { key: 'service-accounts', sectionId: 'section-4', label: 'Service Accounts & OS Login', docUrl: 'https://cloud.google.com/iam/docs/overview', terms: ['service account', 'impersonat', 'os login', 'oslogin', 'osadminlogin', 'ssh key', 'workload identity', 'json key'] },
+  { key: 'hierarchy-billing', sectionId: 'section-1', label: 'Billing, Budgets & Hierarchy', docUrl: 'https://cloud.google.com/billing/docs/how-to/budgets', terms: ['billing', 'budget', 'alert', 'folder', 'organization policy', 'org policy', 'resource hierarchy', 'constraint', 'quota', 'asset inventory', 'cloud identity'] },
+  { key: 'compute', sectionId: 'section-2', label: 'Compute Engine, MIGs & Disks', docUrl: 'https://cloud.google.com/compute/docs/overview', terms: ['compute engine', 'vm ', 'instance group', 'mig', 'autoscal', 'persistent disk', 'pd-standard', 'pd-ssd', 'snapshot', 'startup script', 'spot vm', 'preemptible', 'machine type', 'disks resize'] },
+  { key: 'gke', sectionId: 'section-3', label: 'GKE, Kubernetes & kubectl', docUrl: 'https://cloud.google.com/kubernetes-engine/docs/overview', terms: ['gke', 'kubernetes', 'kubectl', 'node pool', 'pod', 'deployment', 'autopilot', 'helm', 'ingress', 'cluster'] },
+  { key: 'serverless', sectionId: 'section-2', label: 'Cloud Run & Cloud Run functions', docUrl: 'https://cloud.google.com/run/docs', terms: ['cloud run', 'cloud function', 'serverless', 'revision', 'traffic split', 'eventarc', 'scale to zero', 'app engine', 'paas'] },
+  { key: 'storage', sectionId: 'section-3', label: 'Cloud Storage & gcloud storage', docUrl: 'https://cloud.google.com/storage/docs/overview', terms: ['cloud storage', 'bucket', 'gcloud storage', 'gsutil', 'nearline', 'coldline', 'archive', 'lifecycle', 'object versioning', 'retention', 'uniform bucket'] },
+  { key: 'databases', sectionId: 'section-2', label: 'Databases (SQL, Spanner, Firestore, Bigtable)', docUrl: 'https://cloud.google.com/sql/docs/mysql/introduction', terms: ['cloud sql', 'spanner', 'firestore', 'bigtable', 'alloydb', 'relational', 'nosql', 'read replica', 'mysql', 'postgresql'] },
+  { key: 'bigquery', sectionId: 'section-2', label: 'BigQuery & Analytics', docUrl: 'https://cloud.google.com/bigquery/docs/introduction', terms: ['bigquery', 'bq ', 'data warehouse', 'partition', 'dataset', 'clustering', 'analytics'] },
+  { key: 'vpc', sectionId: 'section-2', label: 'VPC, Subnets, Firewalls & Hybrid', docUrl: 'https://cloud.google.com/vpc/docs/overview', terms: ['vpc', 'subnet', 'cidr', 'rfc 1918', 'firewall', 'ngfw', 'cloud nat', 'peering', 'shared vpc', 'vpn', 'interconnect', 'route'] },
+  { key: 'lb-dns', sectionId: 'section-2', label: 'Cloud Load Balancing & DNS', docUrl: 'https://cloud.google.com/load-balancing/docs', terms: ['load balanc', 'health check', 'backend service', 'cloud dns', 'forwarding rule', 'private zone', 'ssl certificate'] },
+  { key: 'observability', sectionId: 'section-3', label: 'Logging, Monitoring & Observability', docUrl: 'https://cloud.google.com/logging/docs', terms: ['cloud logging', 'cloud monitoring', 'log sink', 'log-based metric', 'uptime check', 'ops agent', 'dashboard', 'audit log', 'observability', 'serial port'] },
+  { key: 'security', sectionId: 'section-4', label: 'Cloud KMS, Secret Manager & SCC', docUrl: 'https://cloud.google.com/kms/docs/key-management-service', terms: ['kms', 'cmek', 'csek', 'encryption', 'secret manager', 'secret', 'security command center', 'rotation', 'hsm'] },
+  { key: 'containers-iac', sectionId: 'section-2', label: 'Artifact Registry, Pub/Sub & Terraform', docUrl: 'https://cloud.google.com/artifact-registry/docs', terms: ['artifact registry', 'container registry', 'docker', 'pub/sub', 'pubsub', 'terraform', 'hcl', 'infrastructure as code'] },
 ];
 
 function readJsonArray(filePath) {
@@ -318,6 +329,512 @@ function readJsonArray(filePath) {
 function writeJsonFile(filePath, data) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   fs.writeFileSync(filePath, JSON.stringify(data, null, 2), { mode: 0o600 });
+}
+
+// ==================== LOCAL DATE & STUDY STATE HELPERS ====================
+function toLocalDateKey(input = new Date()) {
+  const d = input instanceof Date ? input : new Date(input);
+  if (Number.isNaN(d.getTime())) {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function isValidDateKey(str) {
+  if (typeof str !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return false;
+  const [y, m, d] = str.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+}
+
+function isValidTimeHHMM(str) {
+  if (typeof str !== 'string' || !/^\d{2}:\d{2}$/.test(str)) return false;
+  const [hh, mm] = str.split(':').map(Number);
+  return hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59;
+}
+
+function addDaysToDateKey(dateKey, deltaDays) {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const utc = Date.UTC(y, m - 1, d + deltaDays);
+  const dt = new Date(utc);
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+}
+
+function diffCalendarDays(fromKey, toKey) {
+  const [fy, fm, fd] = fromKey.split('-').map(Number);
+  const [ty, tm, td] = toKey.split('-').map(Number);
+  return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000);
+}
+
+function buildExamTargetIso(examDate, examTime) {
+  const [y, m, d] = examDate.split('-').map(Number);
+  const [hh, mm] = (isValidTimeHHMM(examTime) ? examTime : DEFAULT_EXAM_TIME).split(':').map(Number);
+  return new Date(y, m - 1, d, hh, mm, 59, 0).toISOString();
+}
+
+function loadStudyState() {
+  const today = toLocalDateKey();
+  const defaults = {
+    examDate: DEFAULT_EXAM_DATE,
+    examTime: DEFAULT_EXAM_TIME,
+    dailyGoal: DEFAULT_DAILY_GOAL,
+    planStartDate: today,
+    knowledgeBlocks: {},
+    customBlocks: [],
+    dailyActivity: {},
+  };
+  try {
+    if (fs.existsSync(STUDY_STATE_PATH)) {
+      const parsed = JSON.parse(fs.readFileSync(STUDY_STATE_PATH, 'utf8'));
+      if (parsed && typeof parsed === 'object') {
+        return {
+          examDate: isValidDateKey(parsed.examDate) ? parsed.examDate : DEFAULT_EXAM_DATE,
+          examTime: isValidTimeHHMM(parsed.examTime) ? parsed.examTime : DEFAULT_EXAM_TIME,
+          dailyGoal: Math.min(Math.max(Number(parsed.dailyGoal) || DEFAULT_DAILY_GOAL, 1), 500),
+          planStartDate: isValidDateKey(parsed.planStartDate) ? parsed.planStartDate : today,
+          knowledgeBlocks: parsed.knowledgeBlocks && typeof parsed.knowledgeBlocks === 'object' ? parsed.knowledgeBlocks : {},
+          customBlocks: Array.isArray(parsed.customBlocks) ? parsed.customBlocks : [],
+          dailyActivity: parsed.dailyActivity && typeof parsed.dailyActivity === 'object' ? parsed.dailyActivity : {},
+        };
+      }
+    }
+  } catch {
+    // recreate cleanly if corrupt
+  }
+  // Persist initial planStartDate so it stays anchored to day 1
+  try { writeJsonFile(STUDY_STATE_PATH, defaults); } catch { /* ignore */ }
+  return defaults;
+}
+
+function saveStudyState(studyState) {
+  writeJsonFile(STUDY_STATE_PATH, studyState);
+}
+
+function recordAnsweredQuestionInActivity(studyState, dateKey, sessionId, questionKey) {
+  const safeDate = isValidDateKey(dateKey) ? dateKey : toLocalDateKey();
+  const safeSession = String(sessionId || 'adhoc').slice(0, 120);
+  const safeQKey = String(questionKey || '0').slice(0, 80);
+
+  // Deduplicate this (sessionId, questionKey) across all days so resuming past midnight never double-counts
+  for (const entry of Object.values(studyState.dailyActivity)) {
+    const existing = entry?.sessions?.[safeSession];
+    if (Array.isArray(existing) && existing.includes(safeQKey)) {
+      return { added: false, date: safeDate };
+    }
+  }
+
+  if (!studyState.dailyActivity[safeDate]) {
+    studyState.dailyActivity[safeDate] = { sessions: {} };
+  }
+  if (!studyState.dailyActivity[safeDate].sessions || typeof studyState.dailyActivity[safeDate].sessions !== 'object') {
+    studyState.dailyActivity[safeDate].sessions = {};
+  }
+  if (!Array.isArray(studyState.dailyActivity[safeDate].sessions[safeSession])) {
+    studyState.dailyActivity[safeDate].sessions[safeSession] = [];
+  }
+  studyState.dailyActivity[safeDate].sessions[safeSession].push(safeQKey);
+  if (safeDate < studyState.planStartDate) {
+    studyState.planStartDate = safeDate;
+  }
+  return { added: true, date: safeDate };
+}
+
+function computeDailyStreak(history, studyState) {
+  const goal = studyState.dailyGoal;
+  const today = toLocalDateKey();
+  const countsByDate = {};
+  const seenBySession = {}; // sessionId -> Set(qKeys)
+
+  // 1. Live tracked activity
+  for (const [dateKey, entry] of Object.entries(studyState.dailyActivity || {})) {
+    if (!isValidDateKey(dateKey)) continue;
+    const sessions = entry?.sessions || {};
+    let total = 0;
+    for (const [sessId, qKeys] of Object.entries(sessions)) {
+      if (!Array.isArray(qKeys)) continue;
+      if (!seenBySession[sessId]) seenBySession[sessId] = new Set();
+      for (const qk of qKeys) {
+        const k = String(qk);
+        if (!seenBySession[sessId].has(k)) {
+          seenBySession[sessId].add(k);
+          total += 1;
+        }
+      }
+    }
+    if (total > 0) {
+      countsByDate[dateKey] = (countsByDate[dateKey] || 0) + total;
+    }
+  }
+
+  // 2. Backfill / merge from completed history.json attempts
+  for (const attempt of history) {
+    const sessId = String(attempt.id || '');
+    const dateKey = attempt.localDate && isValidDateKey(attempt.localDate)
+      ? attempt.localDate
+      : toLocalDateKey(attempt.completedAt || new Date());
+    if (!seenBySession[sessId]) seenBySession[sessId] = new Set();
+    const qs = Array.isArray(attempt.questions) ? attempt.questions : [];
+    let addedFromAttempt = 0;
+    qs.forEach((q, idx) => {
+      const answered = q.userAnswer !== null && q.userAnswer !== undefined;
+      if (!answered) return;
+      const qk = String(idx);
+      if (!seenBySession[sessId].has(qk)) {
+        seenBySession[sessId].add(qk);
+        addedFromAttempt += 1;
+      }
+    });
+    if (addedFromAttempt > 0) {
+      countsByDate[dateKey] = (countsByDate[dateKey] || 0) + addedFromAttempt;
+    }
+  }
+
+  // Determine calendar window: earliest active/planStart date through examDate (or today if exam passed)
+  let startDate = studyState.planStartDate;
+  for (const d of Object.keys(countsByDate)) {
+    if (d < startDate) startDate = d;
+  }
+  if (startDate > today) startDate = today;
+
+  const examDate = studyState.examDate;
+  let endDate = examDate >= today ? examDate : today;
+
+  // Guard against absurd multi-year ranges blowing up the heatmap DOM
+  let truncatedStart = false;
+  if (diffCalendarDays(startDate, endDate) > 365) {
+    startDate = addDaysToDateKey(endDate, -365);
+    truncatedStart = true;
+  }
+
+  const partialMid = Math.ceil(goal * 0.5);
+  const days = [];
+  let cursor = startDate;
+  let daysMet = 0;
+  let daysPartial = 0;
+  let daysMissed = 0;
+  let pastDaysMissed = 0;
+  let totalQuestionsTracked = 0;
+
+  while (cursor <= endDate) {
+    const count = countsByDate[cursor] || 0;
+    const isToday = cursor === today;
+    const isFuture = cursor > today;
+    const isPast = cursor < today;
+    const isExamDay = cursor === examDate;
+    totalQuestionsTracked += count;
+
+    let status = 'upcoming';
+    let level = 0;
+    if (!isFuture) {
+      if (count === 0) {
+        status = 'missed';
+        level = -1;
+        daysMissed += 1;
+        if (isPast) pastDaysMissed += 1;
+      } else if (count < goal) {
+        status = count < partialMid ? 'partial-low' : 'partial-high';
+        level = count < partialMid ? 1 : 2;
+        daysPartial += 1;
+      } else {
+        daysMet += 1;
+        if (count >= goal * 3) { status = 'met-4'; level = 6; }
+        else if (count >= goal * 2) { status = 'met-3'; level = 5; }
+        else if (count >= Math.ceil(goal * 1.5)) { status = 'met-2'; level = 4; }
+        else { status = 'met-1'; level = 3; }
+      }
+    }
+
+    days.push({ date: cursor, count, status, level, isToday, isExamDay, isFuture, isPast });
+    cursor = addDaysToDateKey(cursor, 1);
+  }
+
+  // Current streak (consecutive days >= goal ending today, or yesterday if today still in progress)
+  let currentStreak = 0;
+  let streakCursor = (countsByDate[today] || 0) >= goal ? today : addDaysToDateKey(today, -1);
+  while (streakCursor >= startDate && (countsByDate[streakCursor] || 0) >= goal) {
+    currentStreak += 1;
+    streakCursor = addDaysToDateKey(streakCursor, -1);
+  }
+
+  // Longest streak within tracked range
+  let longestStreak = 0;
+  let running = 0;
+  for (const day of days) {
+    if (day.isFuture) break;
+    if (day.count >= goal) {
+      running += 1;
+      if (running > longestStreak) longestStreak = running;
+    } else {
+      running = 0;
+    }
+  }
+
+  const todayCount = countsByDate[today] || 0;
+  return {
+    today,
+    examDate,
+    dailyGoal: goal,
+    startDate,
+    endDate,
+    truncatedStart,
+    todayCount,
+    todayPercent: Math.min(100, Math.round((todayCount / goal) * 100)),
+    todayBonus: Math.max(0, todayCount - goal),
+    currentStreak,
+    longestStreak,
+    daysMet,
+    daysPartial,
+    daysMissed,
+    pastDaysMissed,
+    totalQuestionsTracked,
+    daysRemaining: diffCalendarDays(today, examDate),
+    days,
+  };
+}
+
+function getAllBlockDefs(studyState) {
+  const builtins = CONCEPT_TAXONOMY.map((c) => ({
+    key: c.key,
+    sectionId: c.sectionId,
+    label: c.label,
+    docUrl: c.docUrl,
+    terms: c.terms,
+    isCustom: false,
+  }));
+  const customs = (studyState.customBlocks || []).map((c) => ({
+    key: c.key,
+    sectionId: c.sectionId || 'section-2',
+    label: c.label,
+    docUrl: isAllowedDocUrl(c.docUrl) ? c.docUrl : framework.examGuideUrl,
+    terms: String(c.label || '').toLowerCase().split(/\s+/).filter((w) => w.length >= 3),
+    isCustom: true,
+  }));
+  return [...builtins, ...customs];
+}
+
+function getSectionNameById(sectionId) {
+  const found = framework.sections.find((s) => s.id === sectionId);
+  return found ? found.name : 'General';
+}
+
+function computeNextIntervalDays(currentInterval, rating, daysLeftToExam) {
+  const base = Math.max(1, Number(currentInterval) || 3);
+  let next = base;
+  if (rating === 'hard') next = daysLeftToExam !== null && daysLeftToExam <= 5 ? 1 : 2;
+  else if (rating === 'good') next = base < 3 ? 3 : base < 5 ? 5 : base < 7 ? 7 : Math.min(14, base + 3);
+  else if (rating === 'easy') next = base < 5 ? 5 : base < 9 ? 9 : base < 14 ? 14 : Math.min(21, base + 5);
+  else next = 5;
+  if (typeof daysLeftToExam === 'number' && daysLeftToExam > 2 && daysLeftToExam <= 10) {
+    next = Math.min(next, Math.max(1, Math.floor(daysLeftToExam * 0.6)));
+  }
+  return next;
+}
+
+function classifyQuestionForBlocks(q, blockDefs) {
+  const haystack = `${q.question || ''} ${q.explanation || ''} ${(q.options || [])[q.correctIndex] || ''}`.toLowerCase();
+  const hits = [];
+  for (const b of blockDefs) {
+    if (b.terms.length > 0 && b.terms.some((t) => haystack.includes(t))) {
+      hits.push(b);
+    }
+  }
+  return hits.slice(0, 3);
+}
+
+function computeKnowledgeBlocks(history, studyState) {
+  const now = Date.now();
+  const today = toLocalDateKey(now);
+  const daysLeftToExam = diffCalendarDays(today, studyState.examDate);
+  const examTargetMs = new Date(buildExamTargetIso(studyState.examDate, studyState.examTime)).getTime();
+  const blockDefs = getAllBlockDefs(studyState);
+
+  const stats = {};
+  for (const b of blockDefs) {
+    stats[b.key] = {
+      correct: 0,
+      wrong: 0,
+      skipped: 0,
+      total: 0,
+      testTimeSec: 0,
+      attemptCount: 0,
+      lastPracticedAt: null,
+      lastAttemptPct: null,
+    };
+  }
+
+  for (const attempt of history) {
+    const qs = Array.isArray(attempt.questions) ? attempt.questions : [];
+    const attemptHitsByBlock = {};
+    let totalHits = 0;
+
+    for (const q of qs) {
+      const blocks = classifyQuestionForBlocks(q, blockDefs);
+      const isSkipped = q.userAnswer === null || q.userAnswer === undefined;
+      const isCorrect = !isSkipped && Number(q.userAnswer) === Number(q.correctIndex);
+
+      for (const b of blocks) {
+        totalHits += 1;
+        if (!attemptHitsByBlock[b.key]) attemptHitsByBlock[b.key] = { correct: 0, total: 0 };
+        attemptHitsByBlock[b.key].total += 1;
+        if (isCorrect) attemptHitsByBlock[b.key].correct += 1;
+
+        const st = stats[b.key];
+        st.total += 1;
+        if (isSkipped) st.skipped += 1;
+        else if (isCorrect) st.correct += 1;
+        else st.wrong += 1;
+      }
+    }
+
+    const attemptElapsed = Math.max(0, Number(attempt.elapsedSec || 0));
+    const completedAt = attempt.completedAt || null;
+    for (const [bKey, hit] of Object.entries(attemptHitsByBlock)) {
+      const st = stats[bKey];
+      st.attemptCount += 1;
+      if (totalHits > 0 && attemptElapsed > 0) {
+        st.testTimeSec += Math.round((hit.total / totalHits) * attemptElapsed);
+      }
+      if (completedAt && (!st.lastPracticedAt || completedAt > st.lastPracticedAt)) {
+        st.lastPracticedAt = completedAt;
+        st.lastAttemptPct = hit.total > 0 ? Math.round((hit.correct / hit.total) * 100) : null;
+      }
+    }
+  }
+
+  const blocks = blockDefs.map((b) => {
+    const st = stats[b.key];
+    const tracked = studyState.knowledgeBlocks?.[b.key] || {};
+    const accuracyPct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : null;
+    const accuracyStatus = accuracyPct === null
+      ? 'untested'
+      : accuracyPct >= 75 ? 'strong' : accuracyPct >= 60 ? 'developing' : 'weak';
+
+    const manualLast = tracked.lastReviewedAt || null;
+    const testLast = st.lastPracticedAt || null;
+    const useManualAsLatest = manualLast && (!testLast || manualLast >= testLast);
+    const lastReviewedAt = useManualAsLatest ? manualLast : testLast;
+
+    const defaultInterval = accuracyPct === null
+      ? 5
+      : accuracyPct >= 75 ? 7 : accuracyPct >= 60 ? 4 : 2;
+    const intervalDays = Number(tracked.intervalDays) > 0
+      ? Number(tracked.intervalDays)
+      : defaultInterval;
+
+    let nextDueAt = null;
+    if (lastReviewedAt) {
+      if (useManualAsLatest && tracked.nextDueAt) {
+        nextDueAt = tracked.nextDueAt;
+      } else {
+        const lastMs = new Date(lastReviewedAt).getTime();
+        if (!Number.isNaN(lastMs)) {
+          nextDueAt = new Date(lastMs + intervalDays * 86_400_000).toISOString();
+        }
+      }
+    }
+
+    const lastMs = lastReviewedAt ? new Date(lastReviewedAt).getTime() : null;
+    const dueMs = nextDueAt ? new Date(nextDueAt).getTime() : null;
+    const msSinceReview = lastMs !== null && !Number.isNaN(lastMs) ? Math.max(0, now - lastMs) : null;
+    const msUntilDue = dueMs !== null && !Number.isNaN(dueMs) ? dueMs - now : null;
+    const intervalMs = intervalDays * 86_400_000;
+    const freshnessPct = lastMs === null || dueMs === null
+      ? 0
+      : Math.max(0, Math.min(100, Math.round(((dueMs - now) / Math.max(1, dueMs - lastMs || intervalMs)) * 100)));
+
+    let revisionStatus = 'never';
+    if (msUntilDue !== null) {
+      if (msUntilDue <= 0) revisionStatus = 'overdue';
+      else if (msUntilDue <= 48 * 3_600_000) revisionStatus = 'due_soon';
+      else revisionStatus = 'fresh';
+    }
+
+    const dueAfterExam = dueMs !== null && dueMs > examTargetMs && daysLeftToExam > 0;
+    const manualStudySeconds = Math.max(0, Number(tracked.manualStudySeconds || 0));
+    const totalStudySeconds = manualStudySeconds + st.testTimeSec;
+    const reviewCount = Math.max(0, Number(tracked.manualReviewCount || 0)) + st.attemptCount;
+    const sectionWeight = SECTION_WEIGHTS[b.sectionId] || 0.2;
+
+    // Priority score for sorting "what to revise next"
+    let priorityScore = 0;
+    if (revisionStatus === 'overdue') priorityScore += 100 + Math.min(40, Math.abs(msUntilDue) / 86_400_000 * 6);
+    else if (revisionStatus === 'due_soon') priorityScore += 65;
+    else if (revisionStatus === 'never') priorityScore += 45;
+    else priorityScore += 10;
+
+    if (accuracyStatus === 'weak') priorityScore += 55;
+    else if (accuracyStatus === 'developing') priorityScore += 28;
+    else if (accuracyStatus === 'untested') priorityScore += 18;
+
+    priorityScore += sectionWeight * 30;
+    if (daysLeftToExam >= 0 && daysLeftToExam <= 10 && accuracyStatus === 'weak') priorityScore += 25;
+
+    return {
+      key: b.key,
+      sectionId: b.sectionId,
+      sectionName: getSectionNameById(b.sectionId),
+      sectionShort: getSectionNameById(b.sectionId).split(':')[0],
+      label: b.label,
+      docUrl: b.docUrl,
+      isCustom: b.isCustom,
+      correct: st.correct,
+      wrong: st.wrong,
+      skipped: st.skipped,
+      total: st.total,
+      accuracyPct,
+      accuracyStatus,
+      lastReviewedAt,
+      msSinceReview,
+      nextDueAt,
+      msUntilDue,
+      intervalDays,
+      freshnessPct,
+      revisionStatus,
+      dueAfterExam,
+      manualStudySeconds,
+      testStudySeconds: st.testTimeSec,
+      totalStudySeconds,
+      reviewCount,
+      lastRating: tracked.lastRating || null,
+      priorityScore: Math.round(priorityScore),
+    };
+  });
+
+  blocks.sort((a, b) => b.priorityScore - a.priorityScore || (a.accuracyPct ?? 50) - (b.accuracyPct ?? 50));
+  return blocks;
+}
+
+function updateKnowledgeBlocksFromCompletedTest(studyState, record) {
+  const blockDefs = getAllBlockDefs(studyState);
+  const qs = Array.isArray(record.questions) ? record.questions : [];
+  const hitsByBlock = {};
+  for (const q of qs) {
+    const blocks = classifyQuestionForBlocks(q, blockDefs);
+    for (const b of blocks) {
+      if (!hitsByBlock[b.key]) hitsByBlock[b.key] = { correct: 0, total: 0 };
+      hitsByBlock[b.key].total += 1;
+      if (q.isCorrect) hitsByBlock[b.key].correct += 1;
+    }
+  }
+  const daysLeftToExam = diffCalendarDays(toLocalDateKey(), studyState.examDate);
+  const completedMs = new Date(record.completedAt).getTime();
+  for (const [bKey, hit] of Object.entries(hitsByBlock)) {
+    const pct = hit.total > 0 ? Math.round((hit.correct / hit.total) * 100) : 0;
+    const rating = pct >= 75 ? 'easy' : pct >= 60 ? 'good' : 'hard';
+    const existing = studyState.knowledgeBlocks[bKey] || { manualStudySeconds: 0, manualReviewCount: 0 };
+    const nextInterval = computeNextIntervalDays(existing.intervalDays, rating, daysLeftToExam);
+    const shouldUpdate = !existing.lastReviewedAt || record.completedAt >= existing.lastReviewedAt;
+    if (shouldUpdate) {
+      studyState.knowledgeBlocks[bKey] = {
+        ...existing,
+        lastReviewedAt: record.completedAt,
+        intervalDays: nextInterval,
+        nextDueAt: new Date(completedMs + nextInterval * 86_400_000).toISOString(),
+        lastRating: rating,
+      };
+    }
+  }
 }
 
 function syncKeywordsMarkdown(keywords) {
@@ -379,6 +896,7 @@ function normalizeSectionKey(raw) {
 function computeAnalytics() {
   const history = readJsonArray(HISTORY_PATH);
   const keywords = readJsonArray(KEYWORDS_JSON_PATH);
+  const studyState = loadStudyState();
 
   let totalQuestions = 0;
   let totalCorrect = 0;
@@ -386,7 +904,23 @@ function computeAnalytics() {
   let totalSkipped = 0;
   let totalElapsedSec = 0;
 
+  // Seed all 4 official syllabus sections so charts always show the full blueprint
   const sectionMap = {};
+  for (const sec of framework.sections) {
+    sectionMap[sec.name] = {
+      id: sec.id,
+      shortName: sec.name.split(':')[0],
+      subtitle: (sec.name.split(':')[1] || '').trim(),
+      section: sec.name,
+      weight: sec.weight,
+      weightNumeric: SECTION_WEIGHTS[sec.id] || 0.25,
+      correct: 0,
+      wrong: 0,
+      skipped: 0,
+      total: 0,
+    };
+  }
+
   const topicMap = {};
   const conceptMap = {};
   const missedQuestions = [];
@@ -395,7 +929,7 @@ function computeAnalytics() {
     totalElapsedSec += Number(attempt.elapsedSec || 0);
     const topicKey = String(attempt.topic || 'General').trim();
     if (!topicMap[topicKey]) {
-      topicMap[topicKey] = { topic: topicKey, tests: 0, correct: 0, total: 0, lastAt: attempt.completedAt || '' };
+      topicMap[topicKey] = { topic: topicKey, tests: 0, correct: 0, wrong: 0, skipped: 0, total: 0, lastAt: attempt.completedAt || '', sections: {} };
     }
     topicMap[topicKey].tests += 1;
     if ((attempt.completedAt || '') > topicMap[topicKey].lastAt) {
@@ -412,14 +946,31 @@ function computeAnalytics() {
       else totalWrong += 1;
 
       topicMap[topicKey].total += 1;
-      if (isCorrect) topicMap[topicKey].correct += 1;
+      if (isSkipped) topicMap[topicKey].skipped += 1;
+      else if (isCorrect) topicMap[topicKey].correct += 1;
+      else topicMap[topicKey].wrong += 1;
 
       const secName = normalizeSectionKey(q.section);
-      if (!sectionMap[secName]) sectionMap[secName] = { section: secName, correct: 0, wrong: 0, skipped: 0, total: 0 };
+      if (!sectionMap[secName]) {
+        sectionMap[secName] = {
+          id: 'section-other',
+          shortName: secName.split(':')[0],
+          subtitle: (secName.split(':')[1] || '').trim(),
+          section: secName,
+          weight: '',
+          weightNumeric: 0,
+          correct: 0,
+          wrong: 0,
+          skipped: 0,
+          total: 0,
+        };
+      }
       sectionMap[secName].total += 1;
       if (isSkipped) sectionMap[secName].skipped += 1;
       else if (isCorrect) sectionMap[secName].correct += 1;
       else sectionMap[secName].wrong += 1;
+
+      topicMap[topicKey].sections[secName] = (topicMap[topicKey].sections[secName] || 0) + 1;
 
       const concepts = classifyQuestionConcepts(q);
       for (const c of concepts) {
@@ -449,19 +1000,58 @@ function computeAnalytics() {
 
   const sections = Object.values(sectionMap)
     .map((s) => {
-      const percent = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
-      const status = percent >= 75 ? 'strong' : percent >= 60 ? 'developing' : 'weak';
-      return { ...s, percent, status };
+      const hasData = s.total > 0;
+      const percent = hasData ? Math.round((s.correct / s.total) * 100) : 0;
+      const status = !hasData
+        ? 'untested'
+        : percent >= 75 ? 'strong' : percent >= 60 ? 'developing' : 'weak';
+      return { ...s, hasData, percent, status };
     })
-    .sort((a, b) => a.percent - b.percent);
+    .sort((a, b) => a.id.localeCompare(b.id));
+
+  // Weighted readiness across tested blueprint sections
+  let weightedSum = 0;
+  let weightTotal = 0;
+  for (const s of sections) {
+    if (s.hasData && s.weightNumeric > 0) {
+      weightedSum += s.percent * s.weightNumeric;
+      weightTotal += s.weightNumeric;
+    }
+  }
+  const weightedReadinessPercent = weightTotal > 0 ? Math.round(weightedSum / weightTotal) : null;
+  const untestedSectionsCount = sections.filter((s) => s.weightNumeric > 0 && !s.hasData).length;
+  const weakAreas = sections.filter((s) => s.status === 'weak').sort((a, b) => a.percent - b.percent);
+  const developingAreas = sections.filter((s) => s.status === 'developing').sort((a, b) => a.percent - b.percent);
+  const strongAreas = sections.filter((s) => s.status === 'strong').sort((a, b) => b.percent - a.percent);
+
+  let readinessVerdict = 'no_data';
+  if (totalQuestions > 0) {
+    const scoreRef = weightedReadinessPercent ?? (totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0);
+    if (scoreRef >= 75 && weakAreas.length === 0 && untestedSectionsCount === 0) readinessVerdict = 'ready';
+    else if (scoreRef >= 70 && weakAreas.length === 0) readinessVerdict = 'approaching';
+    else if (scoreRef >= 55) readinessVerdict = 'needs_focus';
+    else readinessVerdict = 'critical';
+  }
 
   const topics = Object.values(topicMap)
     .map((t) => {
       const percent = t.total > 0 ? Math.round((t.correct / t.total) * 100) : 0;
       const status = percent >= 75 ? 'strong' : percent >= 60 ? 'developing' : 'weak';
-      return { ...t, percent, status };
+      const primarySection = Object.entries(t.sections).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+      return {
+        topic: t.topic,
+        tests: t.tests,
+        correct: t.correct,
+        wrong: t.wrong,
+        skipped: t.skipped,
+        total: t.total,
+        percent,
+        status,
+        lastAt: t.lastAt,
+        primarySection,
+      };
     })
-    .sort((a, b) => a.percent - b.percent);
+    .sort((a, b) => a.percent - b.percent || b.total - a.total);
 
   const conceptsToRevise = Object.values(conceptMap)
     .filter((c) => c.missed > 0)
@@ -479,8 +1069,56 @@ function computeAnalytics() {
     .sort((a, b) => b.accuracy - a.accuracy || b.total - a.total)
     .slice(0, 8);
 
+  const streak = computeDailyStreak(history, studyState);
+  const knowledgeBlocks = computeKnowledgeBlocks(history, studyState);
+  const totalManualStudySeconds = knowledgeBlocks.reduce((acc, b) => acc + b.manualStudySeconds, 0);
+
+  // Actionable focus recommendations for home & final-stretch readiness
+  const focusRecommendations = [];
+  for (const s of weakAreas) {
+    focusRecommendations.push({
+      kind: 'section',
+      urgency: 'high',
+      title: `${s.shortName}: ${s.subtitle}`,
+      detail: `${s.percent}% accuracy (${s.correct}/${s.total}) · Weight ${s.weight}`,
+      practiceTopic: s.subtitle || s.shortName,
+    });
+  }
+  for (const b of knowledgeBlocks.filter((kb) => kb.revisionStatus === 'overdue').slice(0, 2)) {
+    focusRecommendations.push({
+      kind: 'revision',
+      urgency: 'high',
+      title: `Revise: ${b.label}`,
+      detail: `Overdue for spaced revision${b.accuracyPct !== null ? ` · ${b.accuracyPct}% accuracy` : ''}`,
+      practiceTopic: b.label,
+      blockKey: b.key,
+    });
+  }
+  for (const t of topics.filter((tp) => tp.status === 'weak').slice(0, 2)) {
+    if (!focusRecommendations.some((r) => r.practiceTopic.toLowerCase() === t.topic.toLowerCase())) {
+      focusRecommendations.push({
+        kind: 'topic',
+        urgency: 'medium',
+        title: t.topic,
+        detail: `${t.percent}% across ${t.tests} test${t.tests === 1 ? '' : 's'} (${t.correct}/${t.total})`,
+        practiceTopic: t.topic,
+      });
+    }
+  }
+  if (focusRecommendations.length === 0) {
+    for (const s of sections.filter((sec) => sec.weightNumeric > 0 && !sec.hasData).slice(0, 2)) {
+      focusRecommendations.push({
+        kind: 'untested',
+        urgency: 'medium',
+        title: `${s.shortName}: ${s.subtitle}`,
+        detail: `Not tested yet · Weight ${s.weight}`,
+        practiceTopic: s.subtitle || s.shortName,
+      });
+    }
+  }
+
   const trend = history
-    .slice(-12)
+    .slice(-16)
     .map((h) => ({
       id: h.id,
       topic: h.topic,
@@ -513,13 +1151,28 @@ function computeAnalytics() {
       totalWrong,
       totalSkipped,
       overallPercent: totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0,
+      weightedReadinessPercent,
+      readinessVerdict,
+      untestedSectionsCount,
       totalElapsedSec,
+      totalStudySeconds: totalElapsedSec + totalManualStudySeconds,
       savedKeywordsCount: keywords.length,
     },
+    studySettings: {
+      examDate: studyState.examDate,
+      examTime: studyState.examTime,
+      dailyGoal: studyState.dailyGoal,
+      planStartDate: studyState.planStartDate,
+      examTargetIso: buildExamTargetIso(studyState.examDate, studyState.examTime),
+    },
+    streak,
+    knowledgeBlocks,
+    focusRecommendations: focusRecommendations.slice(0, 5),
     trend,
     sections,
-    strongAreas: sections.filter((s) => s.status === 'strong'),
-    weakAreas: sections.filter((s) => s.status === 'weak'),
+    strongAreas,
+    developingAreas,
+    weakAreas,
     topics,
     conceptsToRevise,
     strongConcepts,
@@ -1055,6 +1708,7 @@ const server = http.createServer(async (req, res) => {
     // GET /api/config
     if (req.method === 'GET' && pathname === '/api/config') {
       const quota = await getLiveQuotaSnapshot(null, false);
+      const studyState = loadStudyState();
       return sendJson(res, 200, {
         hasServerApiKey: Boolean((process.env.OPENROUTER_API_KEY || '').trim()),
         freeTierOnly: FREE_TIER_ONLY,
@@ -1068,7 +1722,114 @@ const server = http.createServer(async (req, res) => {
           name: s.name,
           weight: s.weight,
         })),
+        studySettings: {
+          examDate: studyState.examDate,
+          examTime: studyState.examTime,
+          dailyGoal: studyState.dailyGoal,
+          planStartDate: studyState.planStartDate,
+          examTargetIso: buildExamTargetIso(studyState.examDate, studyState.examTime),
+        },
       });
+    }
+
+    // ==================== STUDY SETTINGS, STREAK & REVISION ENDPOINTS ====================
+    if (req.method === 'PUT' && pathname === '/api/study-settings') {
+      const body = await readJsonBody(req);
+      const studyState = loadStudyState();
+      if (body.examDate !== undefined) {
+        if (!isValidDateKey(body.examDate)) {
+          return sendJson(res, 400, { error: 'Invalid examDate. Use YYYY-MM-DD format.' });
+        }
+        studyState.examDate = body.examDate;
+      }
+      if (body.examTime !== undefined) {
+        if (!isValidTimeHHMM(body.examTime)) {
+          return sendJson(res, 400, { error: 'Invalid examTime. Use HH:MM (24-hour) format.' });
+        }
+        studyState.examTime = body.examTime;
+      }
+      if (body.dailyGoal !== undefined) {
+        const goal = Number(body.dailyGoal);
+        if (!Number.isFinite(goal) || goal < 1 || goal > 500) {
+          return sendJson(res, 400, { error: 'Daily goal must be between 1 and 500 questions.' });
+        }
+        studyState.dailyGoal = Math.round(goal);
+      }
+      if (body.planStartDate !== undefined && isValidDateKey(body.planStartDate)) {
+        studyState.planStartDate = body.planStartDate;
+      }
+      saveStudyState(studyState);
+      return sendJson(res, 200, { saved: true, analytics: computeAnalytics() });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/activity') {
+      const body = await readJsonBody(req);
+      const studyState = loadStudyState();
+      const dateKey = isValidDateKey(body.date) ? body.date : toLocalDateKey();
+      const sessionId = String(body.sessionId || 'adhoc').trim();
+      const questionKey = String(body.questionKey ?? '0').trim();
+      const result = recordAnsweredQuestionInActivity(studyState, dateKey, sessionId, questionKey);
+      if (result.added) saveStudyState(studyState);
+      const history = readJsonArray(HISTORY_PATH);
+      return sendJson(res, 200, { recorded: result.added, streak: computeDailyStreak(history, studyState) });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/revision/log') {
+      const body = await readJsonBody(req);
+      const blockKey = String(body.blockKey || '').trim();
+      const studyState = loadStudyState();
+      const blockDefs = getAllBlockDefs(studyState);
+      if (!blockDefs.some((b) => b.key === blockKey)) {
+        return sendJson(res, 404, { error: 'Knowledge block not found.' });
+      }
+      const durationSec = Math.min(Math.max(Math.round(Number(body.durationSec || 0)), 0), 8 * 3600);
+      const rating = ['hard', 'good', 'easy', 'auto'].includes(body.rating) ? body.rating : 'good';
+      const nowIso = new Date().toISOString();
+      const daysLeftToExam = diffCalendarDays(toLocalDateKey(), studyState.examDate);
+      const prev = studyState.knowledgeBlocks[blockKey] || { manualStudySeconds: 0, manualReviewCount: 0, intervalDays: 3 };
+      const nextInterval = computeNextIntervalDays(prev.intervalDays, rating, daysLeftToExam);
+      studyState.knowledgeBlocks[blockKey] = {
+        ...prev,
+        lastReviewedAt: nowIso,
+        intervalDays: nextInterval,
+        nextDueAt: new Date(Date.now() + nextInterval * 86_400_000).toISOString(),
+        manualStudySeconds: (Number(prev.manualStudySeconds) || 0) + durationSec,
+        manualReviewCount: (Number(prev.manualReviewCount) || 0) + 1,
+        lastRating: rating,
+      };
+      saveStudyState(studyState);
+      return sendJson(res, 200, { logged: true, blockKey, intervalDays: nextInterval, analytics: computeAnalytics() });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/revision/blocks') {
+      const body = await readJsonBody(req);
+      const label = String(body.label || '').trim().slice(0, 80);
+      if (label.length < 2) {
+        return sendJson(res, 400, { error: 'Block name must be at least 2 characters.' });
+      }
+      const sectionId = ['section-1', 'section-2', 'section-3', 'section-4'].includes(body.sectionId)
+        ? body.sectionId
+        : 'section-2';
+      const docUrl = isAllowedDocUrl(body.docUrl) ? body.docUrl : framework.examGuideUrl;
+      const studyState = loadStudyState();
+      const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32) || 'block';
+      const key = `custom-${slug}-${Date.now().toString(36).slice(-4)}`;
+      studyState.customBlocks.push({ key, label, sectionId, docUrl, createdAt: new Date().toISOString() });
+      saveStudyState(studyState);
+      return sendJson(res, 201, { created: true, key, analytics: computeAnalytics() });
+    }
+
+    if (req.method === 'DELETE' && pathname.startsWith('/api/revision/blocks/')) {
+      const targetKey = decodeURIComponent(pathname.slice('/api/revision/blocks/'.length));
+      const studyState = loadStudyState();
+      const next = (studyState.customBlocks || []).filter((b) => b.key !== targetKey);
+      if (next.length === (studyState.customBlocks || []).length) {
+        return sendJson(res, 404, { error: 'Custom knowledge block not found.' });
+      }
+      studyState.customBlocks = next;
+      delete studyState.knowledgeBlocks[targetKey];
+      saveStudyState(studyState);
+      return sendJson(res, 200, { deleted: true, analytics: computeAnalytics() });
     }
 
     // GET /api/usage
@@ -1131,6 +1892,7 @@ const server = http.createServer(async (req, res) => {
 
       const score = normalizedQuestions.filter((q) => q.isCorrect).length;
       const total = normalizedQuestions.length;
+      const localDate = isValidDateKey(body.localDate) ? body.localDate : toLocalDateKey();
       const record = {
         id: attemptId,
         topic: String(body.topic || 'General').trim(),
@@ -1140,11 +1902,27 @@ const server = http.createServer(async (req, res) => {
         score,
         total,
         percent: total > 0 ? Math.round((score / total) * 100) : 0,
+        localDate,
         completedAt: new Date().toISOString(),
         questions: normalizedQuestions,
       };
       history.push(record);
       writeJsonFile(HISTORY_PATH, history);
+
+      // Sync streak activity & spaced-repetition knowledge blocks
+      try {
+        const studyState = loadStudyState();
+        normalizedQuestions.forEach((q, idx) => {
+          if (q.userAnswer !== null && q.userAnswer !== undefined) {
+            recordAnsweredQuestionInActivity(studyState, localDate, attemptId, String(idx));
+          }
+        });
+        updateKnowledgeBlocksFromCompletedTest(studyState, record);
+        saveStudyState(studyState);
+      } catch {
+        // non-fatal
+      }
+
       return sendJson(res, 201, { saved: true, id: attemptId, totalTests: history.length });
     }
 

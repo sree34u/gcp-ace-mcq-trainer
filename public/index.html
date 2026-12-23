@@ -21,6 +21,12 @@
         </div>
       </div>
 
+      <!-- Always-visible compact Exam Countdown Pill -->
+      <button id="topbar-countdown" type="button" class="mini-countdown" title="Click to customize exam date">
+        <span aria-hidden="true">🎯</span>
+        <span id="mini-countdown-text">Jan 20, 2027</span>
+      </button>
+
       <!-- Always-visible compact Free-Tier API Energy Bar -->
       <div id="topbar-energy" class="mini-energy hidden" title="OpenRouter Free-Tier API Energy">
         <span class="mini-energy-icon" aria-hidden="true">⚡</span>
@@ -39,7 +45,7 @@
 
       <div id="topbar-home-link" class="topbar-controls">
         <button id="btn-open-insights" type="button" class="btn btn-secondary btn-sm">
-          Insights &amp; Keywords
+          Dashboard &amp; Insights
         </button>
         <a href="https://cloud.google.com/learn/certification/cloud-engineer" target="_blank" rel="noopener noreferrer" class="doc-link-header">
           Exam Guide ↗
@@ -59,6 +65,98 @@
         <div class="banner-actions">
           <button id="btn-resume-session" type="button" class="btn btn-primary btn-sm">Resume</button>
           <button id="btn-discard-session" type="button" class="btn btn-ghost btn-sm">Discard</button>
+        </div>
+      </div>
+
+      <!-- Exam Readiness Command Center (Countdown + Daily Streak + Focus Snapshot) -->
+      <div id="readiness-command-center" class="card command-card">
+        <div class="command-top-grid">
+          <!-- Countdown Timer -->
+          <div class="countdown-panel">
+            <div class="panel-head-row">
+              <div>
+                <div class="panel-eyebrow">Last Date to Write Exam</div>
+                <div class="countdown-date-row">
+                  <strong id="home-exam-date-label">Jan 20, 2027</strong>
+                  <span id="home-urgency-pill" class="pill pill-info">Loading…</span>
+                </div>
+              </div>
+              <button id="btn-edit-exam-date" type="button" class="btn btn-ghost btn-xs">Edit Date / Goal</button>
+            </div>
+            <div id="home-countdown-clock" class="countdown-clock" aria-live="polite">
+              <div class="cd-unit"><span id="cd-days" class="cd-val">--</span><span class="cd-lbl">Days</span></div>
+              <div class="cd-sep">:</div>
+              <div class="cd-unit"><span id="cd-hours" class="cd-val">--</span><span class="cd-lbl">Hours</span></div>
+              <div class="cd-sep">:</div>
+              <div class="cd-unit"><span id="cd-mins" class="cd-val">--</span><span class="cd-lbl">Mins</span></div>
+              <div class="cd-sep">:</div>
+              <div class="cd-unit"><span id="cd-secs" class="cd-val">--</span><span class="cd-lbl">Secs</span></div>
+            </div>
+          </div>
+
+          <!-- Today's Daily Streak Bar -->
+          <div class="daily-panel">
+            <div class="panel-head-row">
+              <div>
+                <div class="panel-eyebrow" id="home-daily-eyebrow">Daily Goal · Min 30 Questions</div>
+                <div class="daily-headline">
+                  <strong id="home-today-count">0 / 30</strong>
+                  <span id="home-today-pill" class="pill pill-wrong">Not started</span>
+                </div>
+              </div>
+              <div class="streak-mini-meta">
+                <span id="home-current-streak" class="pill pill-neutral">🔥 0d streak</span>
+              </div>
+            </div>
+            <div class="daily-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="home-daily-track">
+              <div id="home-daily-fill" class="daily-bar-fill status-missed" style="width: 0%"></div>
+            </div>
+            <div class="daily-foot">
+              <span id="home-daily-sub">Answer 30 questions today to turn green.</span>
+              <span id="home-streak-summary-line">0 met · 0 missed</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- GitHub-Style Streak Calendar till Exam Date -->
+        <div class="streak-section-inline">
+          <div class="streak-head-row">
+            <div class="streak-title">Daily Streak Calendar <span class="muted-small" id="home-streak-range">through Jan 20, 2027</span></div>
+            <div class="streak-legend" aria-label="Streak color legend">
+              <span><i class="sq sq-missed"></i>0 (Red)</span>
+              <span><i class="sq sq-partial-low"></i>&lt;15</span>
+              <span><i class="sq sq-partial-high"></i>15–29 (Orange)</span>
+              <span><i class="sq sq-met-1"></i>30+</span>
+              <span><i class="sq sq-met-2"></i>45+</span>
+              <span><i class="sq sq-met-3"></i>60+</span>
+              <span><i class="sq sq-met-4"></i>90+</span>
+              <span><i class="sq sq-exam"></i>Exam</span>
+            </div>
+          </div>
+          <div id="home-streak-heatmap" class="heatmap-scroll"></div>
+        </div>
+
+        <!-- Final-Stretch Alert & At-a-Glance Focus Snapshot -->
+        <div id="home-final-banner" class="final-banner hidden"></div>
+        <div class="home-focus-grid">
+          <div class="home-focus-col">
+            <div class="focus-col-head">
+              <span>Syllabus Readiness (4 ACE Sections)</span>
+              <span id="home-readiness-badge" class="pill pill-neutral">No tests yet</span>
+            </div>
+            <div id="home-section-bars" class="mini-section-list"></div>
+          </div>
+          <div class="home-focus-col">
+            <div class="focus-col-head">
+              <span>Where to Focus &amp; Due Revisions</span>
+              <span id="home-due-badge" class="pill pill-neutral">0 due</span>
+            </div>
+            <div id="home-focus-list" class="home-focus-list"></div>
+            <div class="home-focus-actions">
+              <button id="btn-practice-weakest" type="button" class="btn btn-primary btn-xs hidden">Practice Weakest →</button>
+              <button id="btn-home-open-dashboard" type="button" class="btn btn-secondary btn-xs">Full Charts &amp; Revision Tracker →</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -382,14 +480,40 @@
     <section id="view-insights" class="view hidden">
       <div class="insights-head">
         <div>
-          <h1>Study Insights &amp; Revision</h1>
-          <p>Aggregated across all saved tests in <code>data/history.json</code> and highlights in <code>data/keywords.md</code>.</p>
+          <h1>Exam Readiness Dashboard &amp; Revision</h1>
+          <p>Visual topic &amp; syllabus mastery, streak calendar, spaced revision tracker, and highlights synced locally.</p>
         </div>
-        <button id="btn-insights-back" type="button" class="btn btn-primary">← Back to Setup</button>
+        <div class="inline-actions">
+          <button id="btn-ins-edit-date" type="button" class="btn btn-secondary btn-sm">Edit Exam Date</button>
+          <button id="btn-insights-back" type="button" class="btn btn-primary">← Back to Setup</button>
+        </div>
+      </div>
+
+      <!-- Countdown & Readiness Verdict Strip -->
+      <div id="ins-countdown-banner" class="card ins-countdown-card">
+        <div class="ins-cd-left">
+          <div class="panel-eyebrow">Countdown to Last Exam Date</div>
+          <div class="ins-cd-row">
+            <span id="ins-cd-live" class="ins-cd-live">--d --h --m --s</span>
+            <span id="ins-exam-date-pill" class="pill pill-info">Jan 20, 2027</span>
+            <span id="ins-verdict-pill" class="pill pill-neutral">No tests yet</span>
+          </div>
+          <div id="ins-verdict-text" class="muted-small">Complete a practice test to unlock your readiness breakdown.</div>
+        </div>
+        <div class="ins-cd-right">
+          <div class="ins-readiness-meter-lbl">Syllabus-Weighted Readiness</div>
+          <div class="ins-readiness-meter-row">
+            <div class="ins-meter-track">
+              <div class="benchmark-line" style="left:70%" title="~70% Study Benchmark"></div>
+              <div id="ins-readiness-bar" class="ins-meter-fill" style="width:0%"></div>
+            </div>
+            <strong id="ins-readiness-pct-hero">—</strong>
+          </div>
+        </div>
       </div>
 
       <!-- KPI strip -->
-      <div class="kpi-grid">
+      <div class="kpi-grid kpi-grid-5">
         <div class="card kpi-card">
           <span class="kpi-val" id="ins-total-tests">0</span>
           <span class="kpi-lbl">Completed Tests</span>
@@ -403,27 +527,155 @@
           <span class="kpi-lbl">Overall Accuracy</span>
         </div>
         <div class="card kpi-card">
-          <span class="kpi-val" id="ins-keywords-count">0</span>
-          <span class="kpi-lbl">Saved Highlights</span>
+          <span class="kpi-val" id="ins-streak-val">0d</span>
+          <span class="kpi-lbl">Current Daily Streak</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-val" id="ins-study-time">0m</span>
+          <span class="kpi-lbl">Total Study Time</span>
         </div>
       </div>
 
-      <!-- Score trend -->
+      <!-- GitHub-Style Streak Calendar & Daily Bar -->
       <div class="card insights-card">
-        <h3>Score Trend (Recent Tests)</h3>
-        <div id="ins-trend" class="trend-chart"></div>
+        <div class="card-head-inline">
+          <div>
+            <h3>Daily Practice Streak (GitHub Model)</h3>
+            <p class="muted-small" id="ins-streak-sub">Goal: minimum 30 questions/day · Marked through Jan 20, 2027.</p>
+          </div>
+          <div class="inline-actions" id="ins-streak-stats"></div>
+        </div>
+        <div class="daily-bar-track" style="margin-bottom:14px">
+          <div id="ins-daily-fill" class="daily-bar-fill status-missed" style="width:0%"></div>
+        </div>
+        <div class="streak-legend" style="margin-bottom:10px">
+          <span><i class="sq sq-missed"></i>0 Qs (Red)</span>
+          <span><i class="sq sq-partial-low"></i>1–14 Qs</span>
+          <span><i class="sq sq-partial-high"></i>15–29 Qs (Orange)</span>
+          <span><i class="sq sq-met-1"></i>30–44 Qs</span>
+          <span><i class="sq sq-met-2"></i>45–59 Qs</span>
+          <span><i class="sq sq-met-3"></i>60–89 Qs</span>
+          <span><i class="sq sq-met-4"></i>90+ Qs (Thick Green)</span>
+          <span><i class="sq sq-upcoming"></i>Upcoming</span>
+          <span><i class="sq sq-exam"></i>Exam Date</span>
+        </div>
+        <div id="ins-streak-heatmap" class="heatmap-scroll"></div>
       </div>
 
-      <!-- Strong vs Weak Areas -->
+      <!-- Graphical Syllabus Section Mastery (Radar + Benchmark Bars) -->
       <div class="two-col-grid">
         <div class="card insights-card">
-          <h3>Exam Domains — Strong &amp; Weak Areas</h3>
-          <div id="ins-domains" class="breakdown-list"></div>
+          <div class="card-head-inline">
+            <div>
+              <h3>Syllabus Mastery Radar (4 Domains)</h3>
+              <p class="muted-small">Dashed ring marks the ~70% study benchmark.</p>
+            </div>
+          </div>
+          <div id="ins-radar-chart" class="radar-wrap"></div>
         </div>
         <div class="card insights-card">
-          <h3>Specific Concepts to Revise</h3>
-          <div id="ins-concepts" class="concept-list"></div>
+          <div class="card-head-inline">
+            <div>
+              <h3>Section Score Breakdown (%)</h3>
+              <p class="muted-small">Click any section to start targeted practice.</p>
+            </div>
+          </div>
+          <div id="ins-domains" class="breakdown-list"></div>
         </div>
+      </div>
+
+      <!-- Graphical Topic Performance Chart -->
+      <div class="card insights-card">
+        <div class="card-head-inline">
+          <div>
+            <h3>Performance by Exam Topic (%)</h3>
+            <p class="muted-small">Every topic you have tested so far vs the ~70% benchmark line.</p>
+          </div>
+          <div class="inline-actions">
+            <select id="topic-filter-select" class="text-input text-input-sm">
+              <option value="all">All Statuses</option>
+              <option value="weak">Weak (&lt;60%)</option>
+              <option value="developing">Developing (60–74%)</option>
+              <option value="strong">Strong (≥75%)</option>
+            </select>
+            <select id="topic-sort-select" class="text-input text-input-sm">
+              <option value="weakest">Weakest First</option>
+              <option value="strongest">Strongest First</option>
+              <option value="recent">Most Recent</option>
+            </select>
+          </div>
+        </div>
+        <div id="ins-topics-chart" class="topic-chart-list"></div>
+      </div>
+
+      <!-- Strong vs Weak Areas Callout Matrix -->
+      <div class="two-col-grid">
+        <div class="card insights-card focus-tone-card">
+          <h3>🎯 Weak &amp; Priority Focus Areas</h3>
+          <div id="ins-weak-list" class="sw-list"></div>
+        </div>
+        <div class="card insights-card strong-tone-card">
+          <h3>💪 Strong Areas (Maintain Periodically)</h3>
+          <div id="ins-strong-list" class="sw-list"></div>
+        </div>
+      </div>
+
+      <!-- Score trend (SVG Line Chart) -->
+      <div class="card insights-card">
+        <div class="card-head-inline">
+          <div>
+            <h3>Score Trend Across Tests</h3>
+            <p class="muted-small">Click any point to reopen that test’s full review.</p>
+          </div>
+        </div>
+        <div id="ins-trend" class="trend-svg-wrap"></div>
+      </div>
+
+      <!-- Knowledge Block Time Tracker & Spaced Revision -->
+      <div class="card insights-card" id="ins-revision-card">
+        <div class="card-head-inline">
+          <div>
+            <h3>Knowledge Block Revision &amp; Time Tracker</h3>
+            <p class="muted-small">Tracks when you last revised each area, cumulative study time, and memory freshness decay so nothing fades before the exam.</p>
+          </div>
+          <div class="inline-actions">
+            <select id="rev-status-filter" class="text-input text-input-sm">
+              <option value="all">All Blocks</option>
+              <option value="due">Overdue &amp; Due Soon</option>
+              <option value="weak">Weak (&lt;60%)</option>
+              <option value="never">Never Reviewed</option>
+            </select>
+            <select id="rev-section-filter" class="text-input text-input-sm">
+              <option value="all">All Sections</option>
+              <option value="section-1">Section 1</option>
+              <option value="section-2">Section 2</option>
+              <option value="section-3">Section 3</option>
+              <option value="section-4">Section 4</option>
+            </select>
+            <button id="btn-add-block-modal" type="button" class="btn btn-secondary btn-sm">+ Custom Block</button>
+          </div>
+        </div>
+        <div id="rev-summary-pills" class="rev-summary-pills"></div>
+        <div id="rev-active-timer-bar" class="active-timer-bar hidden">
+          <div>
+            <strong>⏱ Studying:</strong> <span id="rev-timer-block-name">—</span>
+            <span id="rev-timer-clock" class="timer-inline">00:00</span>
+          </div>
+          <div class="inline-actions">
+            <button id="btn-rev-timer-pause" type="button" class="btn btn-secondary btn-xs">Pause</button>
+            <button id="btn-rev-timer-log-hard" type="button" class="btn btn-danger-ghost btn-xs">Log · Hard (2d)</button>
+            <button id="btn-rev-timer-log-good" type="button" class="btn btn-primary btn-xs">Log · Good</button>
+            <button id="btn-rev-timer-log-easy" type="button" class="btn btn-secondary btn-xs">Log · Easy</button>
+            <button id="btn-rev-timer-cancel" type="button" class="btn btn-ghost btn-xs">Discard</button>
+          </div>
+        </div>
+        <div id="ins-revision-grid" class="revision-grid"></div>
+      </div>
+
+      <!-- Specific concepts to revise -->
+      <div class="card insights-card">
+        <h3>Specific Concepts to Revise</h3>
+        <div id="ins-concepts" class="concept-list"></div>
       </div>
 
       <!-- On-demand AI Study Coach (uses 1 free call only when clicked) -->
@@ -442,7 +694,7 @@
       <div class="card insights-card">
         <div class="card-head-inline">
           <div>
-            <h3>Saved Keywords &amp; Revision Highlights</h3>
+            <h3>Saved Keywords &amp; Revision Highlights <span id="ins-keywords-count" class="pill pill-neutral" style="margin-left:6px">0</span></h3>
             <p class="muted-small">Auto-saved to <code>data/keywords.md</code> &amp; <code>data/keywords.json</code>.</p>
           </div>
           <div class="inline-actions">
@@ -490,6 +742,70 @@
       </form>
     </div>
   </div>
+
+  <!-- Exam Date & Daily Goal Settings Modal -->
+  <div id="exam-settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exam-settings-title">
+    <div class="card modal-card">
+      <h3 id="exam-settings-title">Customize Exam Date &amp; Daily Goal</h3>
+      <form id="exam-settings-form">
+        <div class="field-group">
+          <label for="input-exam-date" class="field-sublabel">Last date to write the exam</label>
+          <input id="input-exam-date" type="date" class="text-input" required />
+        </div>
+        <div class="settings-grid">
+          <div class="field-group">
+            <label for="input-exam-time" class="field-sublabel">Cutoff time (local)</label>
+            <input id="input-exam-time" type="time" class="text-input" value="23:59" required />
+          </div>
+          <div class="field-group">
+            <label for="input-daily-goal" class="field-sublabel">Daily question target</label>
+            <input id="input-daily-goal" type="number" min="1" max="500" class="text-input" value="30" required />
+          </div>
+        </div>
+        <small class="hint-text">Streak calendar automatically updates from your start date through the selected exam date. Saved locally to <code>data/study-state.json</code>.</small>
+        <div class="modal-actions" style="justify-content:space-between;margin-top:16px">
+          <button id="btn-reset-exam-date" type="button" class="btn btn-ghost btn-sm">Reset to Jan 20, 2027</button>
+          <div class="inline-actions">
+            <button id="btn-exam-settings-cancel" type="button" class="btn btn-ghost">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Knowledge Block Modal -->
+  <div id="custom-block-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="custom-block-title">
+    <div class="card modal-card">
+      <h3 id="custom-block-title">Add Custom Knowledge Block</h3>
+      <form id="custom-block-form">
+        <div class="field-group">
+          <label for="cb-input-label" class="field-sublabel">Block name</label>
+          <input id="cb-input-label" type="text" class="text-input" placeholder="e.g., Workforce Identity Federation" required />
+        </div>
+        <div class="field-group">
+          <label for="cb-select-section" class="field-sublabel">Syllabus section</label>
+          <select id="cb-select-section" class="text-input">
+            <option value="section-1">Section 1: Setting up a cloud solution environment</option>
+            <option value="section-2" selected>Section 2: Planning and implementing a cloud solution</option>
+            <option value="section-3">Section 3: Ensuring successful operation of a cloud solution</option>
+            <option value="section-4">Section 4: Configuring access and security</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="cb-input-doc" class="field-sublabel">Optional official doc URL (cloud.google.com)</label>
+          <input id="cb-input-doc" type="url" class="text-input" placeholder="https://cloud.google.com/iam/docs/workforce-identity-federation" />
+        </div>
+        <div class="modal-actions">
+          <button id="btn-cb-cancel" type="button" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Block</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Floating Heatmap Tooltip -->
+  <div id="streak-tooltip" class="streak-tooltip hidden" role="tooltip"></div>
 
   <!-- Toast notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>

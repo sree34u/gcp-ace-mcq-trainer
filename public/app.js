@@ -1,3 +1,11 @@
+import {
+  initDashboard,
+  loadDashboardData,
+  renderDashboardView,
+  recordLiveQuestionAnswer,
+  localDateKey,
+} from './dashboard.js';
+
 const STORAGE_KEYS = {
   apiKey: 'gcp_ace_openrouter_key',
   model: 'gcp_ace_openrouter_model',
@@ -243,6 +251,7 @@ async function saveCompletedTestToHistory() {
     mode: state.mode,
     timeLimitMin: state.timeLimitMin,
     elapsedSec: state.elapsedSec,
+    localDate: localDateKey(),
     questions: state.questions.map((q, idx) => ({
       section: q.section,
       difficulty: q.difficulty,
@@ -267,6 +276,7 @@ async function saveCompletedTestToHistory() {
       saveSession();
       $('res-saved-pill').classList.remove('hidden');
       $('res-saved-pill').textContent = 'Saved to data/history.json ✓';
+      loadDashboardData();
     }
   } catch {
     // non-fatal
@@ -406,6 +416,20 @@ async function init() {
   loadModels(false);
   loadSavedSessionBanner();
   bindEvents();
+  initDashboard({
+    onPracticeTopic: (topic) => {
+      $('input-topic').value = topic;
+      loadSavedSessionBanner();
+      showView('view-setup');
+      $('input-topic').focus();
+    },
+    onOpenDashboard: () => openInsightsView(),
+    onReopenTest: (id) => reopenSavedTest(id),
+    showToast,
+    safeDocUrl,
+    escapeHtml,
+  });
+  loadDashboardData();
   showView('view-setup');
 }
 
@@ -467,6 +491,7 @@ function bindEvents() {
   $('brand-home').addEventListener('click', () => {
     if (!$('view-quiz').classList.contains('hidden')) return;
     loadSavedSessionBanner();
+    loadDashboardData();
     showView('view-setup');
   });
   $('btn-refresh-energy').addEventListener('click', () => refreshEnergy(true));
@@ -474,6 +499,7 @@ function bindEvents() {
   $('btn-results-insights').addEventListener('click', openInsightsView);
   $('btn-insights-back').addEventListener('click', () => {
     loadSavedSessionBanner();
+    loadDashboardData();
     showView('view-setup');
   });
 
@@ -520,6 +546,7 @@ function bindEvents() {
     stopTimer();
     saveSession();
     loadSavedSessionBanner();
+    loadDashboardData();
     showView('view-setup');
   });
 
@@ -537,6 +564,7 @@ function bindEvents() {
   $('btn-new-session').addEventListener('click', () => {
     stopTimer();
     loadSavedSessionBanner();
+    loadDashboardData();
     showView('view-setup');
   });
 
@@ -599,6 +627,8 @@ function onKeyDown(e) {
   if (e.key === 'Escape') {
     hideHighlightPopover();
     closeKeywordModal();
+    $('exam-settings-modal')?.classList.add('hidden');
+    $('custom-block-modal')?.classList.add('hidden');
     return;
   }
   if ($('view-quiz').classList.contains('hidden')) return;
@@ -988,7 +1018,11 @@ function selectOption(optionIdx) {
   if (sel && sel.toString().trim().length >= 2) return;
   if (optionIdx < 0 || optionIdx > 3) return;
   if (state.mode === 'review' && state.answers[state.currentIndex] !== undefined) return;
+  const isFirstAnswer = state.answers[state.currentIndex] === undefined;
   state.answers[state.currentIndex] = optionIdx;
+  if (isFirstAnswer) {
+    recordLiveQuestionAnswer(state.sessionId || 'adhoc', state.currentIndex);
+  }
   saveSession();
   renderCurrentQuestion();
   renderPalette();
@@ -1264,62 +1298,7 @@ async function openInsightsView() {
 }
 
 function renderInsights(data) {
-  const ov = data.overview || {};
-  $('ins-total-tests').textContent = String(ov.totalTests || 0);
-  $('ins-total-questions').textContent = String(ov.totalQuestions || 0);
-  $('ins-overall-pct').textContent = `${ov.overallPercent || 0}%`;
-  $('ins-keywords-count').textContent = String(ov.savedKeywordsCount || 0);
-
-  // Score Trend bars
-  const trendEl = $('ins-trend');
-  trendEl.innerHTML = '';
-  const trend = data.trend || [];
-  if (trend.length === 0) {
-    trendEl.innerHTML = '<div class="empty-state" style="width:100%">Complete your first 30/60 question test to see your score trend.</div>';
-  } else {
-    for (const item of trend) {
-      const wrap = document.createElement('div');
-      wrap.className = 'trend-bar-wrap';
-      wrap.title = `${item.topic}: ${item.score}/${item.total} (${item.percent}%) — click to reopen review`;
-      const cls = item.percent >= 75 ? 'good' : item.percent < 60 ? 'weak' : '';
-      const h = Math.max(10, item.percent);
-      wrap.innerHTML = `
-        <span class="trend-pct">${item.percent}%</span>
-        <div class="trend-bar ${cls}" style="height:${h * 0.72}%"></div>
-        <span class="trend-label">${escapeHtml(item.topic.slice(0, 10))}</span>
-      `;
-      wrap.addEventListener('click', () => reopenSavedTest(item.id));
-      trendEl.appendChild(wrap);
-    }
-  }
-
-  // Domain strength map
-  const domEl = $('ins-domains');
-  domEl.innerHTML = '';
-  const sections = data.sections || [];
-  if (sections.length === 0) {
-    domEl.innerHTML = '<div class="empty-state">No domain data yet.</div>';
-  } else {
-    for (const s of sections) {
-      const barCls = s.status === 'strong' ? 'good' : s.status === 'developing' ? 'developing' : 'weak';
-      const pillCls = s.status === 'strong' ? 'pill-success' : s.status === 'developing' ? 'pill-warn' : 'pill-wrong';
-      const label = s.status === 'strong' ? 'Strong' : s.status === 'developing' ? 'Developing' : 'Weak';
-      const row = document.createElement('div');
-      row.className = 'breakdown-row';
-      row.innerHTML = `
-        <div>
-          <div style="font-weight:600">${escapeHtml(s.section.split(':')[0])}</div>
-          <div class="muted-small">${escapeHtml(s.section.split(':')[1] || '')}</div>
-        </div>
-        <div class="breakdown-bar-track"><div class="breakdown-bar-fill ${barCls}" style="width:${s.percent}%"></div></div>
-        <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px">
-          <strong>${s.percent}% (${s.correct}/${s.total})</strong>
-          <span class="pill ${pillCls}" style="font-size:0.68rem;padding:2px 7px">${label}</span>
-        </div>
-      `;
-      domEl.appendChild(row);
-    }
-  }
+  renderDashboardView(data);
 
   // Specific concepts to revise
   const conEl = $('ins-concepts');

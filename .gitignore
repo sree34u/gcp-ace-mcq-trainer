@@ -3,5 +3,6 @@ data/usage.json
 data/history.json
 data/keywords.json
 data/keywords.md
+data/study-state.json
 node_modules/
 *.log
