@@ -8,8 +8,27 @@ Generate **30 or 60 exam-style MCQs** on any GCP topic (e.g., *IaaS and PaaS*, *
 
 ---
 
+## Screenshots
+
+<sub>Captured from a local instance seeded with sample study data.</sub>
+
+### Readiness Command Center, Countdown & Daily Streak Calendar
+![Readiness Command Center with live exam countdown, daily goal bar, GitHub-style streak calendar, syllabus readiness snapshot, and Free-Tier LLM Energy bar](docs/screenshots/home-readiness.png)
+
+### Interactive Quiz & Review Mode
+![Interactive Review Mode showing a GCP ACE OS Login scenario question, green correct option, detailed explanation with official Google Cloud documentation link, timer, and Question Navigator palette](docs/screenshots/quiz-review.png)
+
+### Dashboard & Insights: Syllabus Radar & Topic Mastery Charts
+![Dashboard and Insights showing the 4-domain Syllabus Mastery Radar SVG with 70% benchmark ring, Section Score Breakdown bars, and filterable Topic Performance chart](docs/screenshots/dashboard-charts.png)
+
+---
+
 ## Features
 
+- **Exam Countdown & Readiness Command Center** — Set your target exam date/time and daily question goal (`data/study-state.json`). Displays a live countdown with final-stretch urgency highlights (14/7/3 days), syllabus-weighted readiness verdict, and one-click **Practice** recommendations for weak or untested domains.
+- **Daily Goal Bar & GitHub-Style Streak Calendar** — Tracks answered questions in local calendar time (deduplicated across sessions even past midnight) from your start date through exam day with red (`0`), orange (`< goal`), and escalating green (`1×`, `1.5×`, `2×`, `3×` goal) states. Uses a labeled day strip for sprints up to 49 days and switches to a 7-row calendar grid for longer horizons.
+- **Visual Dashboard & Topic Mastery Charts** — Includes a 4-domain **Syllabus Mastery Radar** SVG, clickable **Section Score Breakdown** bars, filterable/sortable **Performance by Exam Topic** bars (`Weak <60%`, `Developing 60–74%`, `Strong ≥75%`), **Weak vs. Strong** matrix, and a clickable **Score Trend** SVG plotted against the `~70%` study benchmark.
+- **Knowledge Block Spaced-Repetition Tracker & Stopwatch** — Monitors built-in ACE concept blocks (plus custom blocks) with accuracy, last-reviewed age, memory freshness decay, overdue/due-soon alerts, recall ratings (`Hard`, `Good`, `Easy`) that adapt intervals as exam day approaches, cumulative study time, and a persistent stopwatch.
 - **Custom Topic Practice** — Enter any topic or pick from 16 quick topics mapped across all 4 official GCP ACE exam sections (including current updates such as `Cloud Run functions`, `gcloud storage`, `Artifact Registry`, `Gemini Cloud Assist`, `Workforce Identity Federation`, and `Terraform`).
 - **30 or 60 MCQs · 1 hr or 2 hr Timer** — Generated in batches of 10 with automatic de-duplication across batches, live progress tracking, and **Start Now** once batch 1 loads.
 - **Review Mode & Exam Mode**
@@ -18,11 +37,11 @@ Generate **30 or 60 exam-style MCQs** on any GCP topic (e.g., *IaaS and PaaS*, *
 - **End-of-Quiz Review (both modes)** — Score summary (~70% study benchmark), per-domain breakdown, filters for **Wrong & Skipped**, **All Questions**, and **Flagged**, plus **Retry Wrong Only**.
 - **Auto-Saved Test History (`data/history.json`)** — Every completed test is saved locally with questions, choices, explanations, flags, and timing so you can reopen any past attempt later.
 - **Keyword & Statement Highlights (`data/keywords.md` & `data/keywords.json`)** — Select any text while answering or reviewing questions (or click **`+ Keyword`**) to immediately save it into a Markdown revision cheat sheet grouped by ACE exam section. Copy or download `.md` anytime.
-- **Multi-Test Study Insights** — Tracks score trends across tests, classifies **Strong** (`>=75%`), **Developing** (`60–74%`), and **Weak** (`<60%`) domains, identifies **specific GCP concepts to revise** with one-click **Practice →**, and includes an optional on-demand **AI Revision Coach** button (1 API call only when clicked).
+- **Multi-Test Study Insights & AI Revision Coach** — Identifies **specific GCP concepts to revise** with one-click **Practice →**, plus an optional on-demand **AI Revision Coach** button (1 API call only when clicked).
 - **Live Free-Tier LLM Energy Bar** — Displays remaining daily OpenRouter free requests (synced live from OpenRouter's `/api/v1/key`), color-coded health fill, and a live countdown to full recharge at `00:00 UTC` (shown in your local timezone too).
 - **Official Docs Grounding ($0)** — Fetches live documentation excerpts directly from `cloud.google.com` / `docs.cloud.google.com` — no paid search API required.
-- **Keyboard Shortcuts** — `1–4` or `A–D` answer · `H` hint · `←` / `→` navigate · `F` flag.
-- **Zero Dependencies** — Runs on plain Node.js built-ins + vanilla HTML/CSS/JS. No `npm install`, no database, no build step.
+- **Keyboard Shortcuts** — `1–4` or `A–D` answer · `H` hint · `←` / `→` navigate · `F` flag · `Esc` close popovers/modals.
+- **Zero Dependencies** — Runs on plain Node.js built-ins + vanilla HTML/CSS/ES modules. No `npm install`, no database, no build step.
 
 ---
 
@@ -149,13 +168,17 @@ You can also paste any specific `https://cloud.google.com/...` URL under **Groun
 
 ```text
 gcp-ace-mcq-trainer/
-├── server.mjs                    # Zero-dependency Node.js server, OpenRouter client, rate limiter & APIs
+├── server.mjs                    # Zero-dependency Node.js server, OpenRouter client, rate limiter, analytics & APIs
 ├── data/
 │   └── gcp-ace-framework.json    # Editable ACE syllabus blueprint, doc URLs & sample question guidance
 ├── public/
-│   ├── index.html                # Single-page UI (Setup, Generating, Quiz, Results, Insights)
-│   ├── styles.css                # Clean responsive styling
-│   └── app.js                    # Quiz engine, timer, energy bar, highlights & analytics UI
+│   ├── index.html                # Single-page UI (Setup, Generating, Quiz, Results, Insights) & modals
+│   ├── styles.css                # Clean responsive styling & chart/heatmap styles
+│   ├── app.js                    # Quiz engine, timer, energy bar, highlights, history & AI coach UI
+│   └── dashboard.js              # Exam countdown, streak heatmap, radar/topic charts & spaced-revision tracker
+├── docs/
+│   └── screenshots/              # README feature screenshots
+├── AGENTS.md                     # Guidelines for coding agents working in this repo
 ├── .env.example                  # Sample configuration for free & paid modes
 ├── LICENSE                       # MIT License
 └── README.md
@@ -163,16 +186,17 @@ gcp-ace-mcq-trainer/
 
 Local runtime files (automatically **gitignored** so your API key and personal study data are never committed):
 - `.env` — your API key & settings
-- `data/usage.json` — local daily quota tracker
+- `data/usage.json` — local daily UTC quota tracker
 - `data/history.json` — completed tests & answers
 - `data/keywords.json` / `data/keywords.md` — saved highlights & Markdown revision sheet
+- `data/study-state.json` — exam date/time, daily goal, streak activity, and spaced-repetition tracker state
 
 ---
 
 ## Privacy & Security
 
 - Your API key is never exposed to frontend responses, logs, or git history (`.env` is gitignored).
-- All history, highlights, and analytics stay locally on your machine in `data/`.
+- All history, highlights, streak activity, revision logs, and analytics stay locally on your machine in `data/` (written with `0600` file permissions).
 - Outbound doc grounding strictly allows only `https://cloud.google.com` and `https://docs.cloud.google.com` URLs.
 - The server binds to `127.0.0.1` by default so it is only accessible from your computer.
 
